@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>نقّطها</title>
+<meta name="claude:search" content="نقّطها لعبة كلمات عربية للجوال فيها لعب فردي ولعب جماعي أونلاين أو على جوال واحد بالنقاط: تظهر كلمة مكتوبة بهيكل حروفها بدون نقاط، واللاعب يسحب النقاط ويضعها فوق الحروف أو تحتها ليكوّن كلمات صحيحة. عشر مراحل تجريبية، نجمة لكل كلمة، وتلميح مقابل نجوم. خلفية باذنجانية داكنة وحروف بخط النسخ ونقاط مرجانية على شكل معيّن.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: لعبة مرحة هادئة، مثل لوح خطّاط.
+   IDEA: لوح الخطّاط — الهيكل مكتوب بالحبر الأبيض والنقاط قطرات حبر مرجانية تُضاف بالقلم.
+   PICTURE: الكلمة نفسها كبيرة في منتصف الشاشة، وتحتها صينية النقاط.
+   COLOUR/TYPE: باذنجاني عميق، حبر فاتح، نقاط مرجانية، نجوم كهرماني؛ Amiri للكلمة و Tajawal للواجهة.
+   LAYOUT: عمود واحد للجوال: رأس، كلمة، قراءة، صينية، قائمة الكلمات. */
+:root{color-scheme:dark;--bg:#24112f;--card:#331a40;--line:#4d2d5c;--ink:#f8f0fb;--muted:#c4abd2;--dot:#ff5a4e;--star:#ffc94d;--ok:#7ee0b5}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Tajawal,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:14px}
+button:focus-visible{outline:3px solid var(--star);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.top h1{margin:0;font-size:32px;line-height:1.05;font-weight:800;flex:1}
+.stars{background:var(--card);padding:8px 14px;border-radius:999px;font-weight:700;white-space:nowrap}
+.stars b{color:var(--star)}
+.note{font-size:13px;color:var(--muted);background:var(--card);border:1px dashed var(--line);padding:8px 12px;border-radius:12px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lvl{background:var(--card);border:1px solid var(--line);padding:12px;text-align:center;display:grid;gap:2px}
+.lvl .sk{font:700 44px/1.5 Amiri,serif}
+.lvl small{color:var(--muted);font-size:13px}
+.lvl.done{border-color:var(--ok)}
+.lvl.lock{opacity:.4}
+.groupbtn{background:var(--dot);color:#fff;font-weight:800;font-size:19px;width:100%;min-height:60px;margin-bottom:6px}
+.sub{font-size:17px;margin:16px 0 8px}
+.ghostbtn{background:transparent;border:1px solid var(--line);padding:0 16px;width:100%;margin-top:14px}
+</style>
+<section id="home" class="wrap">
+  <div class="top"><h1>نقّطها</h1><div class="stars">★ <b class="starN">0</b></div></div>
+  <p class="note">نسخة تجريبية: كل الكلمات في المراحل كلمات تجريبية للتجربة فقط.</p>
+  <button class="groupbtn" id="toOnline">لعب أونلاين (كل واحد بجواله)</button>
+  <button class="ghostbtn" id="toGroup" style="margin:0 0 6px">لعب جماعي على جوال واحد</button>
+  <h2 class="sub">اللعب الفردي</h2>
+  <div class="grid" id="levels"></div>
+  <button class="ghostbtn" id="toCheck">فحص رسم الحروف</button>
+</section>
+
+<style>
+.field{display:flex;gap:8px;margin:10px 0}
+.field input{flex:1;font:inherit;font-size:16px;padding:0 14px;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.field button,.seg button{background:var(--line);padding:0 18px;font-weight:700}
+.plist{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.plist li{display:flex;align-items:center;background:var(--card);border-radius:14px;padding-inline-start:14px;font-weight:700}
+.plist li span{flex:1}.plist li button{background:transparent;width:48px;color:var(--muted);font-size:20px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg button.on{background:var(--star);color:#2b1630}
+.go{background:var(--dot);color:#fff;font-weight:800;font-size:19px;width:100%;min-height:58px;margin-top:20px}
+.go:disabled{opacity:.4}
+</style>
+<section id="setup" class="wrap" hidden>
+  <div class="bar"><button class="back" id="back3" aria-label="رجوع">→</button><div class="t">لعب جماعي</div></div>
+  <p class="note" style="margin-top:12px">حطوا الجوال بالنص. اللي يلقى كلمة يحط نقاطها، وبعدها يضغط على اسمه ويآخذ نقطة. كل كلمة تنحسب مرة وحدة بس لأول واحد يلقاها، وبعد آخر مرحلة اللي جمع نقاط أكثر يفوز.</p>
+  <h2 class="sub">اللاعبين</h2>
+  <form class="field" id="addF"><input id="nameIn" maxlength="14" placeholder="اكتب اسم اللاعب" autocomplete="off"><button>أضف</button></form>
+  <ul class="plist" id="plist"></ul>
+  <h2 class="sub">كم مرحلة تبون تلعبون؟</h2>
+  <div class="seg" id="tgt"><button type="button" data-t="10">١٠ مراحل</button><button type="button" data-t="20">٢٠ مرحلة</button></div>
+  <button class="go" id="goGroup">ابدأ اللعب</button>
+</section>
+
+<section id="online" class="wrap" hidden>
+  <div class="bar"><button class="back" id="back4" aria-label="رجوع">→</button><div class="t">لعب أونلاين</div></div>
+  <div id="onEntry">
+    <h2 class="sub">اسمك</h2>
+    <div class="field"><input id="onName" maxlength="14" placeholder="اكتب اسمك" autocomplete="off"></div>
+    <h2 class="sub">أنشئ غرفة: كم مرحلة؟</h2>
+    <div class="seg" id="tgt2"><button type="button" data-t="10">١٠ مراحل</button><button type="button" data-t="20">٢٠ مرحلة</button></div>
+    <button class="go" id="mkRoom" style="margin-top:10px">أنشئ غرفة جديدة</button>
+    <h2 class="sub">أو ادخل غرفة صاحبك</h2>
+    <form class="field" id="joinF"><input id="onCode" inputmode="numeric" maxlength="4" placeholder="رمز الغرفة (٤ أرقام)" autocomplete="off"><button>ادخل</button></form>
+  </div>
+  <div id="onLobby" hidden>
+    <p class="note" style="margin-top:14px">رمز الغرفة، خل أصحابك يكتبونه:</p>
+    <div class="code" id="roomCode"></div>
+    <h2 class="sub">اللي دخلوا</h2>
+    <ul class="plist" id="lobbyList"></ul>
+    <button class="go" id="goOnline">ابدأ اللعب</button>
+    <p class="msg" id="lobbyMsg"></p>
+  </div>
+  <p class="msg" id="onMsg"></p>
+</section>
+
+<style>
+.code{font:800 64px/1.2 Tajawal,sans-serif;letter-spacing:.15em;text-align:center;background:var(--card);border-radius:18px;padding:10px;color:var(--star);direction:ltr}
+.bar{display:flex;align-items:center;gap:8px}
+.back{background:var(--card);width:44px;font-size:22px}
+.bar .t{flex:1;font-weight:700}
+.stage{position:relative;margin:14px 0 6px;background:var(--card);border-radius:22px;padding:26px 8px 18px;text-align:center;touch-action:none;overflow:hidden}
+.word{font:700 clamp(72px,23vw,128px)/1.9 Amiri,serif;display:inline-block;white-space:nowrap;position:relative}
+.bl{display:inline-block;width:0;height:0}
+.layer{position:absolute;inset:0;pointer-events:none}
+.grp{display:flex;flex-direction:column;align-items:center;gap:var(--g)}
+.grp .r{display:flex;gap:var(--g)}
+.d{width:var(--s);height:var(--s);background:var(--dot);transform:rotate(45deg);border-radius:2px}
+.grp.pre .d{background:transparent;outline:2px dashed var(--dot)}
+.grp.pop{animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(1.6)}to{transform:scale(1)}}
+.hl{position:absolute;border-radius:12px;background:rgba(255,90,78,.16)}
+.read{text-align:center;min-height:30px;color:var(--muted)}
+.read b{font:700 24px/1.2 Amiri,serif;color:var(--ink)}
+.read.ok b{color:var(--ok)}
+.tray{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+.piece{background:var(--card);border:2px solid var(--line);height:74px;display:grid;place-items:center;touch-action:none}
+.piece.sel{border-color:var(--dot);background:#47203f}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts button{background:var(--line);font-weight:700}
+.acts .hint{background:var(--star);color:#2b1630}
+.msg{text-align:center;min-height:24px;font-size:14px;color:var(--star);margin:8px 0}
+.found h2{font-size:17px;margin:12px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:700 26px/1.6 Amiri,serif;background:var(--card);border:1px solid var(--line);padding:0 14px;border-radius:12px;color:var(--muted);opacity:.55}
+.chip.on{color:var(--ink);opacity:1;border-color:var(--ok)}
+.chip.h{border-color:var(--star)}
+.score{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pl{background:var(--card);border:1px solid var(--line);padding:4px 12px;border-radius:999px;font-weight:700}
+.pl b{color:var(--star)}.pl.lead{border-color:var(--star)}
+.pickb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.win .pickb button{margin-top:0;background:var(--line)}
+.win button.sec{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:400}
+.ghost{position:fixed;pointer-events:none;z-index:9;transform:translate(-50%,-50%)}
+.win{position:fixed;inset:0;background:rgba(20,8,26,.82);display:grid;place-items:center;z-index:8;padding:20px}
+.win div{background:var(--card);border-radius:22px;padding:26px;text-align:center;max-width:340px;width:100%}
+.win h3{font-size:30px;margin:0 0 6px}
+.win button{background:var(--dot);color:#fff;font-weight:800;width:100%;margin-top:14px}
+</style>
+<section id="play" class="wrap" hidden>
+  <div class="bar"><button class="back" id="back" aria-label="رجوع">→</button><div class="t" id="lvTitle"></div><div class="stars" id="pStars">★ <b class="starN">0</b></div></div>
+  <div class="score" id="score" hidden></div>
+  <div class="stage" id="stage">
+    <div class="word" id="word"></div>
+    <div class="layer" id="layer"></div>
+  </div>
+  <div class="read" id="read"></div>
+  <div class="tray" id="tray">
+    <button class="piece" data-n="1" aria-label="نقطة"></button>
+    <button class="piece" data-n="2" aria-label="نقطتين"></button>
+    <button class="piece" data-n="3" aria-label="ثلاث نقاط"></button>
+  </div>
+  <div class="acts"><button id="clear">مسح النقاط</button><button class="hint" id="hint"></button></div>
+  <button class="ghostbtn" id="replay">أعد المرحلة من جديد</button>
+  <div class="msg" id="msg">اسحب النقاط وحطها فوق أو تحت الحرف</div>
+  <div class="found"><h2 id="foundT"></h2><div class="chips" id="chips"></div></div>
+  <div class="win" id="win" hidden><div><h3>خلّصتها!</h3><p id="winP"></p><button id="next">المرحلة اللي بعدها</button><button id="winHome" class="sec">الرئيسية</button></div></div>
+  <div class="win" id="pick" hidden><div><h3 id="pickW"></h3><p>مين لقاها أول؟</p><div class="pickb" id="pickBtns"></div><button id="pickNo" class="sec">ما أحد، رجّعها</button></div></div>
+</section>
+<div class="ghost" id="ghost" hidden></div>
+
+<style>
+#check h2{font-size:19px;margin:20px 0 8px}
+.status{padding:10px 14px;border-radius:12px;background:var(--card);font-weight:700}
+.tbl{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:center}
+.tbl th{font-size:13px;color:var(--muted);font-weight:400}
+.tbl td.a{font:700 34px/1.7 Amiri,serif}
+.okc{color:var(--ok)}.bad{color:var(--dot)}
+.lvchk{background:var(--card);border-radius:14px;padding:10px 14px;margin-bottom:10px}
+.lvchk .big{font:700 52px/1.6 Amiri,serif;display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+.lvchk .big span{font-size:32px;color:var(--muted)}
+.lvchk p{margin:0;font-size:14px}
+</style>
+<section id="check" class="wrap" hidden>
+  <div class="bar"><button class="back" id="back2" aria-label="رجوع">→</button><div class="t">فحص رسم الحروف</div></div>
+  <h2>١. هل الخط تحمّل؟</h2>
+  <div class="status" id="fontSt">جاري الفحص…</div>
+  <h2>٢. الحروف بدون نقاط في كل أشكالها</h2>
+  <p class="note">كل خانة لازم تطلع حرف واضح بدون نقاط. لو طلع مربع فاضي أو علامة غريبة، فالخط ما يدعم الحرف.</p>
+  <table class="tbl"><thead><tr><th>الحرف</th><th>منفصل</th><th>أول</th><th>وسط</th><th>آخر</th><th>آلي</th></tr></thead><tbody id="forms"></tbody></table>
+  <h2>٣. هياكل المراحل مقارنة بالكلمة الحقيقية</h2>
+  <p class="note">الهيكل (يمين) لازم يطلع متصل ويطابق شكل الكلمة الحقيقية (يسار) بالضبط، والفرق الوحيد النقاط.</p>
+  <div id="lvChecks"></div>
+</section>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="levels.js"></script>
+<script>
+{
+const RAW = window.NAQQITHA_LEVELS || [], CFG = window.NAQQITHA_CONFIG || {};
+const COST = CFG.hintCost ?? 3, TW = 'ـ', ZWJ = '‍';
+const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+// كل حرف منقوط ← هيكله بدون نقاط
+const SKEL = {'ب':'ٮ','ت':'ٮ','ث':'ٮ','ن':'ٮ','ي':'ٮ','ج':'ح','خ':'ح','ذ':'د','ز':'ر','ش':'س','ض':'ص','ظ':'ط','غ':'ع','ف':'ڡ','ق':'ڡ','ة':'ه'};
+const FINAL = {'ن':'ں','ي':'ى','ق':'ٯ'};          // أشكال آخر الكلمة اللي تختلف
+// هيكل + نقاط ← حرف (a فوق، b تحت، 0 بدون)
+const READ = {'ٮ':{b1:'ب',a2:'ت',a3:'ث',a1:'ن',b2:'ي'},'ں':{a1:'ن'},'ى':{0:'ى',b2:'ي'},'ح':{0:'ح',b1:'ج',a1:'خ'},
+  'د':{0:'د',a1:'ذ'},'ر':{0:'ر',a1:'ز'},'س':{0:'س',a3:'ش'},'ص':{0:'ص',a1:'ض'},'ط':{0:'ط',a1:'ظ'},'ع':{0:'ع',a1:'غ'},
+  'ڡ':{a1:'ف',a2:'ق'},'ٯ':{a2:'ق'},'ه':{0:'ه',a2:'ة'}};
+const NONJOIN = new Set([...'اأإآدذرزوؤءة']);
+const clean = w => String(w).replace(/[ً-ْٰـ\s]/g, '');
+const skeleton = w => { const a = [...clean(w)]; return a.map((c, i) => i === a.length - 1 && FINAL[c] ? FINAL[c] : (SKEL[c] || c)).join(''); };
+
+const LEVELS = RAW.map(L => { const ws = (L.words || []).map(clean).filter(Boolean); const sk = skeleton(ws[0] || '');
+  return {sk, words: ws.filter(w => skeleton(w) === sk), bad: ws.filter(w => skeleton(w) !== sk)}; });
+
+let P = {stars: 0, lv: {}};
+try { P = Object.assign(P, JSON.parse(localStorage.getItem('naqqitha-v1')) || {}); } catch (e) {}
+const save = () => { try { localStorage.setItem('naqqitha-v1', JSON.stringify(P)); } catch (e) {} };
+const prog = i => { const o = (P.lv[i] ||= {found: [], hinted: []}); o.earned ||= [...o.found]; return o; };
+const foundIn = i => prog(i).found.filter(w => LEVELS[i].words.includes(w));
+const done = i => LEVELS[i].words.length > 0 && foundIn(i).length >= LEVELS[i].words.length;
+const cleared = i => done(i) || !!prog(i).cleared;     // خلّصها مرة وحدة على الأقل، حتى لو أعادها
+const open = i => CFG.unlockAll || i === 0 || cleared(i - 1);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+
+function show(id) { for (const s of ['home','setup','online','play','check']) $(s).hidden = s !== id; document.querySelectorAll('.starN').forEach(e => e.textContent = AR(P.stars)); }
+
+/* ---------- الرئيسية ---------- */
+function home() {
+  $('levels').innerHTML = LEVELS.map((L, i) => `<button class="lvl ${cleared(i) ? 'done' : ''} ${open(i) ? '' : 'lock'}" data-i="${i}">
+    <span class="sk">${esc(L.sk)}</span><small>المرحلة ${AR(i + 1)} · ${AR(foundIn(i).length)} من ${AR(L.words.length)}</small></button>`).join('');
+  show('home');
+}
+$('levels').addEventListener('click', e => { const b = e.target.closest('.lvl'); if (!b) return; const i = +b.dataset.i;
+  G = null; if (!open(i)) { b.animate?.([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}], 200); return; } start(i); });
+
+/* ---------- اللعب ---------- */
+let G = null;   // حالة اللعب الجماعي
+let cur = null, slots = [], fs = 100, base = 0, sel = 0, drag = null, lock = false;
+const dotsHTML = (n, s, cls = '') => { const g = s * 0.55, d = `<i class="d"></i>`;
+  const rows = n === 3 ? [1, 2] : [n]; return `<div class="grp ${cls}" style="--s:${s}px;--g:${g}px">${rows.map(k => `<div class="r">${d.repeat(k)}</div>`).join('')}</div>`; };
+document.querySelectorAll('.piece').forEach(b => b.innerHTML = dotsHTML(+b.dataset.n, 16));
+
+function start(i) {
+  const L = LEVELS[i]; cur = {i, L, chars: [...L.sk], dots: [...L.sk].map(() => null), offs: []};
+  // نبني نص العرض: الهيكل + تطويل (ـ) بين الحروف المتصلة عشان تتباعد الأسنان وتسهل الإصابة
+  let txt = ''; cur.chars.forEach((c, k) => { cur.offs[k] = txt.length; txt += c; const nx = cur.chars[k + 1];
+    if (nx && !NONJOIN.has(c) && !(c === 'ل' && 'اأإآ'.includes(nx))) txt += TW; });
+  $('word').innerHTML = ''; $('word').append(document.createTextNode(txt)); const m = document.createElement('span'); m.className = 'bl'; $('word').append(m);
+  $('lvTitle').textContent = G ? `المرحلة ${AR(G.round)} من ${AR(G.stages)}` : `المرحلة ${AR(i + 1)}`;
+  $('pStars').hidden = !!G; $('replay').hidden = !!G; if (G && (!NET || NET.host)) markUsed(L.sk); $('score').hidden = !G; $('pick').hidden = true; if (G) renderScore(); $('win').hidden = true; sel = 0; markSel();
+  msg('اسحب النقاط وحطها فوق أو تحت الحرف'); show('play'); renderList(); layout();
+  document.fonts?.ready.then(layout);
+}
+function layout() {
+  if (!cur || $('play').hidden) return;
+  const st = $('stage').getBoundingClientRect(), w = $('word'), tn = w.firstChild;
+  fs = parseFloat(getComputedStyle(w).fontSize); base = w.querySelector('.bl').getBoundingClientRect().top - st.top;
+  slots = [];
+  cur.chars.forEach((c, k) => { if (!READ[c]) return; const r = document.createRange(); r.setStart(tn, cur.offs[k]); r.setEnd(tn, cur.offs[k] + 1);
+    const b = r.getBoundingClientRect(); slots.push({k, x: b.left + b.width / 2 - st.left, w: Math.max(b.width, 1)}); });
+  draw();
+}
+const laneY = p => p === 'a' ? base - fs * 0.62 : base + fs * 0.3;
+function grpAt(x, p, n, cls) { const s = Math.round(fs * 0.12); return `<div style="position:absolute;left:${x}px;top:${laneY(p)}px;transform:translate(-50%,-50%)">${dotsHTML(n, s, cls)}</div>`; }
+function draw(pre, popK) {
+  let h = '';
+  if (pre) { const s = slots.find(o => o.k === pre.k); const bw = Math.max(s.w, fs * 0.36);
+    h += `<div class="hl" style="left:${s.x - bw / 2}px;width:${bw}px;top:${laneY(pre.p) - fs * 0.22}px;height:${fs * 0.44}px"></div>` + grpAt(s.x, pre.p, pre.n, 'pre'); }
+  for (const s of slots) { const d = cur.dots[s.k]; if (d && !(pre && pre.k === s.k)) h += grpAt(s.x, d.p, d.n, s.k === popK ? 'pop' : ''); }
+  $('layer').innerHTML = h;
+}
+function target(cx, cy, needDots) {
+  const st = $('stage').getBoundingClientRect(), x = cx - st.left, y = cy - st.top;
+  if (y < base - fs * 1.3 || y > base + fs * 0.95) return null;
+  let best = null, bd = 1e9;
+  for (const s of slots) { if (needDots && !cur.dots[s.k]) continue; const dx = Math.abs(x - s.x); if (dx < bd) { bd = dx; best = s; } }
+  if (!best || bd > Math.max(fs * 0.4, best.w * 0.9)) return null;
+  return {k: best.k, p: y < base - fs * 0.15 ? 'a' : 'b'};
+}
+function reading() {
+  let ok = true; const t = cur.chars.map((c, k) => { if (!READ[c]) return c; const d = cur.dots[k]; const r = READ[c][d ? d.p + d.n : 0]; if (!r) ok = false; return r || '؟'; }).join('');
+  return {t, ok};
+}
+function place(k, p, n) {
+  if (lock) return; cur.dots[k] = {p, n}; draw(null, k); evaluate();
+}
+function evaluate() {
+  const {t, ok} = reading(), r = $('read'), any = cur.dots.some(Boolean);
+  r.className = 'read'; r.innerHTML = any ? `تقرأ: <b>${esc(t)}</b>` : '';
+  if (!ok) return;
+  if (G) { if (G.found.includes(t)) { msg('هالكلمة انحسبت قبل لـ ' + G.by[t]); return; }
+    if (cur.L.words.includes(t)) { lock = true; r.className = 'read ok'; navigator.vibrate?.(30);
+      if (NET) { claim(t); setTimeout(() => { if (lock) resetDots(); }, 3000); } else openPick(t); }
+    else if (any) msg('هالكلمة مو ضمن كلمات الهيكل، جرّبوا غيرها');
+    return; }
+  const pr = prog(cur.i);
+  if (cur.L.words.includes(t)) {
+    if (pr.found.includes(t)) { msg('لقيت هالكلمة قبل ✓'); return; }
+    pr.found.push(t); const fresh = !pr.earned.includes(t);      // النجمة أول مرة بس، الإعادة ما تعطي نجوم زيادة
+    if (fresh) { pr.earned.push(t); P.stars++; } if (done(cur.i)) pr.cleared = true; save();
+    r.className = 'read ok'; msg(fresh ? 'كلمة صحيحة! +★' : 'كلمة صحيحة! (أخذت نجمتها قبل)'); navigator.vibrate?.(30);
+    show('play'); renderList(); lock = true;
+    setTimeout(() => { lock = false; cur.dots = cur.dots.map(() => null); draw(); r.innerHTML = ''; if (done(cur.i)) win(); }, 800);
+  } else if (any) msg('هالكلمة مو ضمن كلمات المرحلة، جرّب غيرها');
+}
+function renderList() {
+  if (G) { $('foundT').textContent = `كلمات هالمرحلة: ${AR(G.found.length)} من ${AR(cur.L.words.length)}`;
+    $('chips').innerHTML = cur.L.words.map(w => G.found.includes(w) ? `<span class="chip on">${esc(w)} <small style="font:13px Tajawal">${esc(G.by[w])}</small></span>` : `<span class="chip">${esc(cur.L.sk)}</span>`).join('');
+    $('hint').textContent = 'المرحلة اللي بعدها'; return; }
+  const f = foundIn(cur.i), pr = prog(cur.i);
+  $('foundT').textContent = `الكلمات اللي لقيتها: ${AR(f.length)} من ${AR(cur.L.words.length)}`;
+  $('chips').innerHTML = cur.L.words.map(w => f.includes(w) ? `<span class="chip on ${pr.hinted.includes(w) ? 'h' : ''}">${esc(w)}</span>` : `<span class="chip">${esc(cur.L.sk)}</span>`).join('');
+  $('hint').textContent = `تلميح (${AR(COST)} ★)`;
+}
+function win() { $('win').querySelector('h3').textContent = 'خلّصتها!'; $('next').textContent = 'المرحلة اللي بعدها'; $('winP').textContent = `لقيت كل كلمات المرحلة ${AR(cur.i + 1)}. نجومك: ${AR(P.stars)}`;
+  $('next').hidden = cur.i + 1 >= LEVELS.length; $('win').hidden = false; }
+const msg = t => $('msg').textContent = t;
+function markSel() { document.querySelectorAll('.piece').forEach(b => b.classList.toggle('sel', +b.dataset.n === sel)); }
+
+// سحب النقاط من الصينية
+$('tray').addEventListener('pointerdown', e => { const b = e.target.closest('.piece'); if (!b) return; e.preventDefault();
+  b.setPointerCapture(e.pointerId); drag = {n: +b.dataset.n, x0: e.clientX, y0: e.clientY, moved: false, t: null}; });
+$('tray').addEventListener('pointermove', e => { if (!drag) return;
+  if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return;
+  if (!drag.moved) { drag.moved = true; const g = $('ghost'); g.innerHTML = dotsHTML(drag.n, Math.round(fs * 0.12)); g.hidden = false; sel = 0; markSel(); }
+  const gx = e.clientX, gy = e.clientY - 70;            // النقطة تطلع فوق إصبعك عشان تشوفها
+  Object.assign($('ghost').style, {left: gx + 'px', top: gy + 'px'});
+  drag.t = target(gx, gy); draw(drag.t ? {...drag.t, n: drag.n} : null); });
+function endDrag() { if (!drag) return; const d = drag; drag = null; $('ghost').hidden = true;
+  if (d.moved) { if (d.t) place(d.t.k, d.t.p, d.n); else draw(); }
+  else { sel = sel === d.n ? 0 : d.n; markSel(); msg(sel ? 'الحين اضغط فوق الحرف أو تحته' : 'اسحب النقاط وحطها فوق أو تحت الحرف'); } }
+$('tray').addEventListener('pointerup', endDrag); $('tray').addEventListener('pointercancel', () => { drag = null; $('ghost').hidden = true; draw(); });
+
+// الضغط على الكلمة: يحط النقاط المختارة، أو يشيل النقاط الموجودة
+$('stage').addEventListener('click', e => {
+  if (sel) { const t = target(e.clientX, e.clientY); if (t) place(t.k, t.p, sel); return; }
+  const t = target(e.clientX, e.clientY, true); if (t && !lock) { cur.dots[t.k] = null; draw(); evaluate(); msg('شلت النقاط'); } });
+$('replay').onclick = () => { if (lock || G) return; const pr = prog(cur.i); if (done(cur.i)) pr.cleared = true;
+  pr.found = []; pr.hinted = []; save(); start(cur.i); msg('بدأت المرحلة من جديد. النجوم تنحسب للكلمات أول مرة بس'); };
+$('clear').onclick = () => { if (lock) return; cur.dots = cur.dots.map(() => null); draw(); evaluate(); };
+$('hint').onclick = () => { if (G) { if (NET && !NET.host) { msg('بس صاحب الغرفة يقدر ينقل للمرحلة اللي بعدها'); return; } if (!lock) nextSkel(); return; } const f = foundIn(cur.i), left = cur.L.words.filter(w => !f.includes(w));
+  if (!left.length) return; if (P.stars < COST) { msg(`تحتاج ${AR(COST)} نجوم للتلميح، عندك ${AR(P.stars)}`); return; }
+  const w = left[Math.floor(Math.random() * left.length)], pr = prog(cur.i); P.stars -= COST; pr.found.push(w); pr.hinted.push(w); if (done(cur.i)) pr.cleared = true; save();
+  msg(`التلميح كشف: ${w}`); show('play'); renderList(); if (done(cur.i)) win(); };
+$('back').onclick = leave; $('back2').onclick = home; $('back3').onclick = home;
+$('next').onclick = () => NET ? newRoundOnline() : G ? startGroup() : start(cur.i + 1);
+$('winHome').onclick = leave;
+
+/* ---------- اللعب الجماعي ---------- */
+let names = [], tgt = 10;
+try { const o = JSON.parse(localStorage.getItem('naqqitha-group')) || {}; names = o.names || []; tgt = o.tgt || 10; } catch (e) {}
+const saveG = () => { try { localStorage.setItem('naqqitha-group', JSON.stringify({names, tgt})); } catch (e) {} };
+function setup() {
+  $('plist').innerHTML = names.map((n, i) => `<li><span>${esc(n)}</span><button type="button" data-i="${i}" aria-label="احذف">×</button></li>`).join('');
+  document.querySelectorAll('#tgt button').forEach(b => b.classList.toggle('on', +b.dataset.t === tgt));
+  $('goGroup').disabled = names.length < 2; $('goGroup').textContent = names.length < 2 ? 'أضف لاعبين على الأقل' : 'ابدأ اللعب';
+  show('setup');
+}
+$('toGroup').onclick = setup;
+$('addF').onsubmit = e => { e.preventDefault(); const v = $('nameIn').value.trim();
+  if (v && !names.includes(v) && names.length < 8) { names.push(v); saveG(); } $('nameIn').value = ''; setup(); $('nameIn').focus(); };
+$('plist').onclick = e => { const b = e.target.closest('button'); if (!b) return; names.splice(+b.dataset.i, 1); saveG(); setup(); };
+$('tgt').onclick = e => { const b = e.target.closest('button'); if (!b) return; tgt = +b.dataset.t; saveG(); setup(); };
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// المراحل اللي انلعبت في اللعب الجماعي ما ترجع لين تخلص كل المراحل (محفوظة بالهيكل)
+let USED = []; try { USED = JSON.parse(localStorage.getItem('naqqitha-used')) || []; } catch (e) {}
+function markUsed(sk) { if (USED.includes(sk)) return; USED.push(sk);
+  if (LEVELS.every(L => USED.includes(L.sk))) USED = [sk];    // خلصت كلها، نبدأ دورة جديدة
+  try { localStorage.setItem('naqqitha-used', JSON.stringify(USED)); } catch (e) {} }
+function freshOrder() { const all = LEVELS.map((_, i) => i).filter(i => LEVELS[i].words.length);
+  const un = all.filter(i => !USED.includes(LEVELS[i].sk)); return [...shuffle(un), ...shuffle(all.filter(i => !un.includes(i)))]; }
+function startGroup() {
+  G = {players: names.map(n => ({n, s: 0, t: 0})), stages: tgt, over: false, order: freshOrder(), pos: 0, round: 1, found: [], by: {}};
+  start(G.order[0]);
+}
+$('goGroup').onclick = () => { if (names.length >= 2) startGroup(); };
+function nextSkel() {
+  if (G.round >= G.stages) { G.over = true; if (NET) hostBroadcast(); else showOver(G); return; }   // خلصت المراحل
+  G.pos++; G.round++; if (G.pos >= G.order.length) { G.pos = 0; G.order = freshOrder(); }
+  G.found = []; G.by = {};
+  if (NET) hostBroadcast(); else start(G.order[G.pos]);
+}
+function renderScore() {
+  const top = Math.max(...G.players.map(p => p.s));
+  $('score').innerHTML = G.players.map(p => `<span class="pl ${p.s && p.s === top ? 'lead' : ''}">${esc(p.n)} <b>${AR(p.s)}</b></span>`).join('') +
+    `<span class="pl" style="color:var(--muted)">المرحلة ${AR(G.round)} من ${AR(G.stages)}</span>`;
+}
+// الترتيب: الأكثر نقاط، ولو تعادلوا يفوز اللي وصل لنقاطه أول
+const ranking = st => [...st.players].sort((a, b) => b.s - a.s || a.t - b.t);
+function showOver(st) {
+  const r = ranking(st), w = r[0], me = NET && st.players.find(p => p.id === NET.me);
+  const tie = r[1] && r[1].s === w.s;
+  $('win').querySelector('h3').textContent = !w.s ? 'ما أحد جمع نقاط' : me ? (me.n === w.n ? 'فزت!' : `فاز ${w.n}`) : `فاز ${w.n}!`;
+  $('winP').textContent = `خلصت ${AR(st.stages)} مراحل. ${tie && w.s ? 'تعادل بالنقاط، وفاز اللي وصل لها أول. ' : ''}` + r.map(q => `${q.n}: ${AR(q.s)}`).join(' · ');
+  $('next').hidden = !!(NET && !NET.host); $('next').textContent = 'جولة جديدة'; $('win').hidden = false;
+}
+function openPick(t) {
+  $('pickW').textContent = t;
+  $('pickBtns').innerHTML = G.players.map((p, i) => `<button type="button" data-i="${i}">${esc(p.n)}</button>`).join('');
+  $('pick').hidden = false;
+}
+const resetDots = () => { cur.dots = cur.dots.map(() => null); draw(); $('read').innerHTML = ''; lock = false; };
+$('pickBtns').onclick = e => { const b = e.target.closest('button'); if (!b) return; const p = G.players[+b.dataset.i], t = $('pickW').textContent;
+  p.s++; p.t = Date.now(); G.found.push(t); G.by[t] = p.n; $('pick').hidden = true; resetDots(); renderScore(); renderList();
+  msg(`نقطة لـ ${p.n}`);
+  if (G.found.length >= cur.L.words.length) { msg(G.round >= G.stages ? 'خلصت آخر مرحلة…' : 'خلصت كلمات المرحلة، جاتكم اللي بعدها…'); lock = true; setTimeout(() => { lock = false; nextSkel(); }, 1200); } };
+$('pickNo').onclick = () => { $('pick').hidden = true; resetDots(); msg('رجّعنا الكلمة، للحين ما انحسبت لأحد'); };
+addEventListener('resize', layout);
+
+/* ---------- اللعب أونلاين (PeerJS: الجوالات تتصل ببعض مباشرة، وجوال صاحب الغرفة هو الحكم) ---------- */
+let NET = null, shownRound = 0, lastSeen = '';
+const PREFIX = 'naqqitha-wamda-';
+try { $('onName').value = localStorage.getItem('naqqitha-me') || ''; } catch (e) {}
+function onlineScreen() {
+  $('onEntry').hidden = false; $('onLobby').hidden = true; $('onMsg').textContent = typeof Peer === 'undefined' ? 'اللعب أونلاين يشتغل من رابط GitHub حقك، مو داخل معاينة Claude.' : '';
+  document.querySelectorAll('#tgt2 button').forEach(b => b.classList.toggle('on', +b.dataset.t === tgt)); show('online');
+}
+$('toOnline').onclick = onlineScreen;
+$('back4').onclick = leave;
+$('tgt2').onclick = e => { const b = e.target.closest('button'); if (!b) return; tgt = +b.dataset.t; saveG(); onlineScreen(); };
+function myName() { const n = $('onName').value.trim(); if (!n) { $('onMsg').textContent = 'اكتب اسمك أول'; $('onName').focus(); return null; }
+  try { localStorage.setItem('naqqitha-me', n); } catch (e) {} return n; }
+function leave() { try { NET?.peer.destroy(); } catch (e) {} NET = null; G = null; $('win').hidden = true; $('pick').hidden = true; home(); }
+function peerErr(e) { const m = {'peer-unavailable': 'ما لقيت غرفة بهالرمز، تأكد منه', 'network': 'فيه مشكلة في الاتصال بالإنترنت', 'unavailable-id': 'الرمز مستخدم، جرّب مرة ثانية'}[e.type] || 'صار خطأ في الاتصال، جرّب مرة ثانية';
+  $('onMsg').textContent = m; if (!$('play').hidden) msg(m); }
+
+$('mkRoom').onclick = () => { const n = myName(); if (!n || typeof Peer === 'undefined') return onlineScreen();
+  const code = String(Math.floor(1000 + Math.random() * 9000)); $('onMsg').textContent = 'جاري إنشاء الغرفة…';
+  const peer = new Peer(PREFIX + code);
+  peer.on('open', () => { NET = {host: true, peer, conns: [], me: 'host', code};
+    G = {players: [{id: 'host', n, s: 0, t: 0}], stages: tgt, over: false, order: freshOrder(), pos: 0, round: 1, found: [], by: {}, started: false, winner: null, last: null};
+    lobby(); });
+  peer.on('error', peerErr);
+  peer.on('connection', c => { NET.conns.push(c);
+    c.on('data', d => { if (!d || typeof d !== 'object') return;
+      if (d.t === 'join' && !G.players.some(p => p.id === c.peer)) { G.players.push({id: c.peer, n: String(d.n).slice(0, 14), s: 0, t: 0}); hostBroadcast(); }
+      if (d.t === 'claim') hostClaim(c.peer, String(d.w)); });
+    c.on('close', () => { NET.conns = NET.conns.filter(x => x !== c); G.players = G.players.filter(p => p.id !== c.peer); hostBroadcast(); }); });
+};
+$('joinF').onsubmit = e => { e.preventDefault(); const n = myName(), code = $('onCode').value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
+  if (!n || typeof Peer === 'undefined') return; if (!/^\d{4}$/.test(code)) { $('onMsg').textContent = 'الرمز ٤ أرقام'; return; }
+  $('onMsg').textContent = 'جاري الدخول…'; const peer = new Peer();
+  peer.on('error', peerErr);
+  peer.on('open', id => { const c = peer.connect(PREFIX + code, {reliable: true}); NET = {host: false, peer, conn: c, me: id, code};
+    c.on('open', () => c.send({t: 'join', n}));
+    c.on('data', st => applyState(st));
+    c.on('close', () => { $('onMsg').textContent = 'انقطع الاتصال بصاحب الغرفة'; if (!$('play').hidden) msg('انقطع الاتصال بصاحب الغرفة'); }); });
+};
+function hostBroadcast() { for (const c of NET.conns) if (c.open) c.send(G); applyState(G); }
+function claim(w) { if (NET.host) hostClaim('host', w); else NET.conn.send({t: 'claim', w}); }
+function hostClaim(pid, w) {
+  if (!G.started || G.over) return; const L = LEVELS[G.order[G.pos]], p = G.players.find(q => q.id === pid);
+  if (!p || !L.words.includes(w) || G.found.includes(w)) return;           // أول واحد يوصل للحكم هو اللي ياخذها
+  p.s++; p.t = Date.now(); G.found.push(w); G.by[w] = p.n; G.last = {w, n: p.n, k: Date.now()};
+  hostBroadcast();
+  if (G.found.length >= L.words.length) setTimeout(() => { if (NET?.host && G.found.length >= L.words.length) nextSkel(); }, 1500);
+}
+function newRoundOnline() { if (!NET.host) return; G.players.forEach(p => { p.s = 0; p.t = 0; }); G.over = false; G.last = null; G.round = 0; G.found = []; G.by = {};
+  G.order = freshOrder(); G.pos = 0; G.round = 1; shownRound = -1; hostBroadcast(); }
+function lobby() {
+  $('onEntry').hidden = true; $('onLobby').hidden = false; $('onMsg').textContent = ''; $('roomCode').textContent = NET.code;
+  $('lobbyList').innerHTML = G.players.map(p => `<li><span>${esc(p.n)}${p.id === NET.me ? ' (أنت)' : ''}</span></li>`).join('');
+  $('goOnline').hidden = !NET.host; $('goOnline').disabled = G.players.length < 2;
+  $('lobbyMsg').textContent = NET.host ? (G.players.length < 2 ? 'ننتظر لاعب ثاني على الأقل' : `عدد المراحل: ${AR(G.stages)}`) : 'ننتظر صاحب الغرفة يبدأ…';
+  show('online');
+}
+$('goOnline').onclick = () => { if (!NET?.host || G.players.length < 2) return; G.started = true; hostBroadcast(); };
+function applyState(st) {
+  if (!st || !Array.isArray(st.players)) return;
+  G = st; if (!st.started) { lobby(); return; }
+  if ($('play').hidden || st.round !== shownRound) { shownRound = st.round; start(st.order[st.pos]); }
+  else { renderScore(); renderList(); }
+  const me = st.players.find(p => p.id === NET.me);
+  if (st.last && st.last.k + st.last.w !== lastSeen) { lastSeen = st.last.k + st.last.w;
+    const mine = me && st.last.n === me.n; msg(mine ? `نقطة لك على «${st.last.w}»!` : `${st.last.n} لقى «${st.last.w}»`);
+    if (mine || reading().t === st.last.w) resetDots(); }
+  $('hint').textContent = NET.host ? 'المرحلة اللي بعدها' : 'ابحث عن كلمة ثانية';
+  if (st.over) showOver(st); else $('win').hidden = true;
+}
+
+/* ---------- فحص رسم الحروف ---------- */
+const LETTERS = ['ٮ','ں','ى','ح','د','ر','س','ص','ط','ع','ڡ','ٯ','ه'];
+function inkSig(ch) { const c = document.createElement('canvas'); c.width = c.height = 80; const x = c.getContext('2d');
+  x.font = '48px Amiri'; x.fillStyle = '#000'; x.textAlign = 'center'; x.fillText(ch, 40, 55);
+  const d = x.getImageData(0, 0, 80, 80).data; let n = 0, s = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 100) { n++; s += i % 997; } return n + ':' + s; }
+async function check() {
+  show('check');
+  let loaded = false; try { await document.fonts.load('48px Amiri', 'ٮڡٯںى'); loaded = document.fonts.check('48px Amiri', 'ٮ'); } catch (e) {}
+  $('fontSt').innerHTML = loaded ? '<span class="okc">✓ خط Amiri تحمّل وجاهز</span>' : '<span class="bad">✗ الخط ما تحمّل — تأكد إن الجوال متصل بالإنترنت</span>';
+  const tofu = inkSig('￿');
+  $('forms').innerHTML = LETTERS.map(c => { const sig = inkSig(c), good = loaded && sig !== tofu && !sig.startsWith('0:');
+    const j = !'در'.includes(c);
+    return `<tr><td class="a">${c}</td><td class="a">${c}</td><td class="a">${j ? c + ZWJ : '—'}</td><td class="a">${j ? ZWJ + c + ZWJ : '—'}</td><td class="a">${ZWJ + c}</td><td class="${good ? 'okc' : 'bad'}">${good ? '✓' : '✗'}</td></tr>`; }).join('');
+  $('lvChecks').innerHTML = LEVELS.map((L, i) => `<div class="lvchk"><div class="big">${esc(L.sk)}<span>${esc(L.words[0] || '')}</span></div>
+    <p>المرحلة ${AR(i + 1)}: <span class="okc">${AR(L.words.length)} كلمات مطابقة</span>${L.bad.length ? ` · <span class="bad">كلمات هيكلها مختلف وانشالت: ${esc(L.bad.join('، '))}</span>` : ''}</p></div>`).join('');
+}
+$('toCheck').onclick = check;
+home();
+}
+</script>
+</body>
+</html>
