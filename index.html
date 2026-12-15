@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>نقّطها</title>
-<meta name="claude:search" content="نقّطها لعبة كلمات عربية للجوال فيها لعب فردي ولعب جماعي أونلاين أو على جوال واحد بالنقاط: تظهر كلمة مكتوبة بهيكل حروفها بدون نقاط، واللاعب يسحب النقاط ويضعها فوق الحروف أو تحتها ليكوّن كلمات صحيحة. عشر مراحل تجريبية، نجمة لكل كلمة، وتلميح مقابل نجوم. خلفية باذنجانية داكنة وحروف بخط النسخ ونقاط مرجانية على شكل معيّن.">
+<meta name="claude:search" content="نقّطها لعبة كلمات عربية للجوال: تظهر كلمة مكتوبة بهيكل حروفها بدون نقاط، واللاعب يسحب النقاط ويضعها فوق الحروف أو تحتها ليكوّن الكلمات المخفية. خمسين مرحلة من السهل للصعب، نجوم وتلميحات، ولعب جماعي أونلاين أو على جوال واحد. خلفية باذنجانية داكنة وحروف بخط النسخ ونقاط مرجانية على شكل معيّن.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
@@ -13,12 +13,12 @@
    IDEA: لوح الخطّاط — الهيكل مكتوب بالحبر الأبيض والنقاط قطرات حبر مرجانية تُضاف بالقلم.
    PICTURE: الكلمة نفسها كبيرة في منتصف الشاشة، وتحتها صينية النقاط.
    COLOUR/TYPE: باذنجاني عميق، حبر فاتح، نقاط مرجانية، نجوم كهرماني؛ Amiri للكلمة و Tajawal للواجهة.
-   LAYOUT: عمود واحد للجوال: رأس، كلمة، قراءة، صينية، قائمة الكلمات. */
+   LAYOUT: عمود واحد للجوال: رأس، تلميح، كلمة، قراءة، صينية، قائمة الكلمات. */
 :root{color-scheme:dark;--bg:#24112f;--card:#331a40;--line:#4d2d5c;--ink:#f8f0fb;--muted:#c4abd2;--dot:#ff5a4e;--star:#ffc94d;--ok:#7ee0b5}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Tajawal,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:14px}
+html,body{margin:0;height:100%;touch-action:manipulation}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Tajawal,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:14px;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--star);outline-offset:2px}
 .wrap{max-width:560px;margin:0 auto;padding:16px}
 [hidden]{display:none!important}
@@ -33,24 +33,38 @@ button:focus-visible{outline:3px solid var(--star);outline-offset:2px}
 .stars{background:var(--card);padding:8px 14px;border-radius:999px;font-weight:700;white-space:nowrap}
 .stars b{color:var(--star)}
 .note{font-size:13px;color:var(--muted);background:var(--card);border:1px dashed var(--line);padding:8px 12px;border-radius:12px;margin:0 0 14px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.lvl{background:var(--card);border:1px solid var(--line);padding:12px;text-align:center;display:grid;gap:2px}
-.lvl .sk{font:700 44px/1.5 Amiri,serif}
+.modes{display:grid;gap:12px}
+.mode{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.mode h2{margin:0;font-size:22px;line-height:1.2}
+.mode p{margin:4px 0 6px;color:var(--muted);font-size:14px}
+.mode .prog{font-size:13px;color:var(--star);font-weight:700}
+.go{background:var(--dot);color:#fff;font-weight:800;font-size:19px;width:100%;min-height:58px;margin-top:20px}
+.go:disabled{opacity:.4}
+.mode .go{margin-top:10px;font-size:18px;min-height:54px}
+.ghostbtn{background:transparent;border:1px solid var(--line);padding:0 16px;width:100%;margin-top:10px}
+.sub{font-size:17px;margin:18px 0 8px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair button{background:var(--line);font-weight:700;padding:6px 10px;line-height:1.3}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.lvl{background:var(--card);border:1px solid var(--line);padding:10px 6px;text-align:center;display:grid;gap:2px}
+.lvl .sk{font:700 34px/1.5 Amiri,serif;white-space:nowrap;overflow:hidden}
+.lvl .num{font:800 30px/1.5 Tajawal,sans-serif}
 .lvl small{color:var(--muted);font-size:13px}
 .lvl.done{border-color:var(--ok)}
 .lvl.lock{opacity:.4}
-.groupbtn{background:var(--dot);color:#fff;font-weight:800;font-size:19px;width:100%;min-height:60px;margin-bottom:6px}
-.sub{font-size:17px;margin:16px 0 8px}
-.ghostbtn{background:transparent;border:1px solid var(--line);padding:0 16px;width:100%;margin-top:14px}
 </style>
 <section id="home" class="wrap">
   <div class="top"><h1>نقّطها</h1><div class="stars">★ <b class="starN">0</b></div></div>
-  <p class="note">نسخة تجريبية: كل الكلمات في المراحل كلمات تجريبية للتجربة فقط.</p>
-  <button class="groupbtn" id="toOnline">لعب أونلاين (كل واحد بجواله)</button>
-  <button class="ghostbtn" id="toGroup" style="margin:0 0 6px">لعب جماعي على جوال واحد</button>
-  <h2 class="sub">اللعب الفردي</h2>
-  <div class="grid" id="levels"></div>
+  <p class="note">نسخة تجريبية: كل الكلمات تجريبية للتجربة فقط.</p>
+  <div class="modes" id="modes"></div>
+  <h2 class="sub">العب مع أصحابك</h2>
+  <div class="pair"><button id="toOnline">أونلاين<br><small>كل واحد بجواله</small></button><button id="toGroup">جوال واحد<br><small>الجوال بالنص</small></button></div>
   <button class="ghostbtn" id="toCheck">فحص رسم الحروف</button>
+</section>
+
+<section id="levels" class="wrap" hidden>
+  <div class="bar"><button class="back" id="backL" aria-label="رجوع">→</button><div class="t" id="lvlsT"></div></div>
+  <div class="grid" id="grid"></div>
 </section>
 
 <style>
@@ -61,18 +75,18 @@ button:focus-visible{outline:3px solid var(--star);outline-offset:2px}
 .plist li{display:flex;align-items:center;background:var(--card);border-radius:14px;padding-inline-start:14px;font-weight:700}
 .plist li span{flex:1}.plist li button{background:transparent;width:48px;color:var(--muted);font-size:20px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg.n6{grid-template-columns:repeat(3,minmax(0,1fr))}
 .seg button.on{background:var(--star);color:#2b1630}
-.go{background:var(--dot);color:#fff;font-weight:800;font-size:19px;width:100%;min-height:58px;margin-top:20px}
-.go:disabled{opacity:.4}
 </style>
 <section id="setup" class="wrap" hidden>
-  <div class="bar"><button class="back" id="back3" aria-label="رجوع">→</button><div class="t">لعب جماعي</div></div>
-  <p class="note" style="margin-top:12px">حطوا الجوال بالنص. اللي يلقى كلمة يحط نقاطها، وبعدها يضغط على اسمه ويآخذ نقطة. كل كلمة تنحسب مرة وحدة بس لأول واحد يلقاها، وبعد آخر مرحلة اللي جمع نقاط أكثر يفوز.</p>
+  <div class="bar"><button class="back" id="back3" aria-label="رجوع">→</button><div class="t">لعب جماعي على جوال واحد</div></div>
+  <p class="note" style="margin-top:12px">حطوا الجوال بالنص. اللي يلقى كلمة يحط نقاطها، وبعدها يضغط على اسمه وياخذ نجمتين. كل كلمة تنحسب مرة وحدة بس لأول واحد يلقاها، وبعد آخر مرحلة اللي جمع نجوم أكثر يفوز.</p>
   <h2 class="sub">اللاعبين</h2>
   <form class="field" id="addF"><input id="nameIn" maxlength="14" placeholder="اكتب اسم اللاعب" autocomplete="off"><button>أضف</button></form>
   <ul class="plist" id="plist"></ul>
-  <h2 class="sub">كم مرحلة تبون تلعبون؟</h2>
-  <div class="seg" id="tgt"><button type="button" data-t="10">١٠ مراحل</button><button type="button" data-t="20">٢٠ مرحلة</button></div>
+  <div class="seg" id="gm" hidden><button type="button" data-m="w">الكلمات</button></div>
+  <h2 class="sub">كم مرحلة؟</h2>
+  <div class="seg n6" id="tgt"><button type="button" data-t="5">٥</button><button type="button" data-t="6">٦</button><button type="button" data-t="7">٧</button><button type="button" data-t="8">٨</button><button type="button" data-t="9">٩</button><button type="button" data-t="10">١٠</button></div>
   <button class="go" id="goGroup">ابدأ اللعب</button>
 </section>
 
@@ -81,8 +95,10 @@ button:focus-visible{outline:3px solid var(--star);outline-offset:2px}
   <div id="onEntry">
     <h2 class="sub">اسمك</h2>
     <div class="field"><input id="onName" maxlength="14" placeholder="اكتب اسمك" autocomplete="off"></div>
-    <h2 class="sub">أنشئ غرفة: كم مرحلة؟</h2>
-    <div class="seg" id="tgt2"><button type="button" data-t="10">١٠ مراحل</button><button type="button" data-t="20">٢٠ مرحلة</button></div>
+    <h2 class="sub">أنشئ غرفة</h2>
+    <div class="seg" id="gm2" hidden><button type="button" data-m="w">الكلمات</button></div>
+    <h2 class="sub">كم مرحلة؟</h2>
+    <div class="seg n6" id="tgt2"><button type="button" data-t="5">٥</button><button type="button" data-t="6">٦</button><button type="button" data-t="7">٧</button><button type="button" data-t="8">٨</button><button type="button" data-t="9">٩</button><button type="button" data-t="10">١٠</button></div>
     <button class="go" id="mkRoom" style="margin-top:10px">أنشئ غرفة جديدة</button>
     <h2 class="sub">أو ادخل غرفة صاحبك</h2>
     <form class="field" id="joinF"><input id="onCode" inputmode="numeric" maxlength="4" placeholder="رمز الغرفة (٤ أرقام)" autocomplete="off"><button>ادخل</button></form>
@@ -103,8 +119,10 @@ button:focus-visible{outline:3px solid var(--star);outline-offset:2px}
 .bar{display:flex;align-items:center;gap:8px}
 .back{background:var(--card);width:44px;font-size:22px}
 .bar .t{flex:1;font-weight:700}
+.clue{margin:14px 0 0;background:var(--line);border-radius:16px;padding:10px 16px;text-align:center;font-size:21px;font-weight:800;line-height:1.35}
+.clue small{display:block;font-size:13px;color:var(--muted);font-weight:400}
 .stage{position:relative;margin:14px 0 6px;background:var(--card);border-radius:22px;padding:26px 8px 18px;text-align:center;touch-action:none;overflow:hidden}
-.word{font:700 clamp(72px,23vw,128px)/1.9 Amiri,serif;display:inline-block;white-space:nowrap;position:relative}
+.word{font:700 clamp(64px,21vw,128px)/1.9 Amiri,serif;display:inline-block;white-space:nowrap;position:relative}
 .bl{display:inline-block;width:0;height:0}
 .layer{position:absolute;inset:0;pointer-events:none}
 .grp{display:flex;flex-direction:column;align-items:center;gap:var(--g)}
@@ -129,6 +147,14 @@ button:focus-visible{outline:3px solid var(--star);outline-offset:2px}
 .chip{font:700 26px/1.6 Amiri,serif;background:var(--card);border:1px solid var(--line);padding:0 14px;border-radius:12px;color:var(--muted);opacity:.55}
 .chip.on{color:var(--ink);opacity:1;border-color:var(--ok)}
 .chip.h{border-color:var(--star)}
+.chip small{font:13px Tajawal,sans-serif}
+.cls{display:grid;gap:8px}
+.cl{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 12px;font-size:15px;color:var(--muted)}
+.cl b{font:700 24px/1.4 Amiri,serif;white-space:nowrap}
+.cl.on{border-color:var(--ok);color:var(--ink)}
+.cl.h{border-color:var(--star)}
+.cl.cur{border-color:var(--dot);color:var(--ink)}
+.cl small{display:block;font-size:12px;color:var(--star)}
 .score{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .pl{background:var(--card);border:1px solid var(--line);padding:4px 12px;border-radius:999px;font-weight:700}
 .pl b{color:var(--star)}.pl.lead{border-color:var(--star)}
@@ -137,13 +163,20 @@ button:focus-visible{outline:3px solid var(--star);outline-offset:2px}
 .win button.sec{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:400}
 .ghost{position:fixed;pointer-events:none;z-index:9;transform:translate(-50%,-50%)}
 .win{position:fixed;inset:0;background:rgba(20,8,26,.82);display:grid;place-items:center;z-index:8;padding:20px}
-.win div{background:var(--card);border-radius:22px;padding:26px;text-align:center;max-width:340px;width:100%}
-.win h3{font-size:30px;margin:0 0 6px}
-.win button{background:var(--dot);color:#fff;font-weight:800;width:100%;margin-top:14px}
+.win>div{background:var(--card);border-radius:22px;padding:26px;text-align:center;max-width:340px;width:100%}
+.win h3{font-size:30px;margin:0 0 6px;line-height:1.2}
+.gotW{font:700 64px/1.5 Amiri,serif;color:var(--ok)}
+.gotS{margin:0;color:var(--muted);font-size:14px}
+#got>div{animation:pop .3s ease-out}
+.rdl{margin:14px 0 4px;text-align:start}.rdl li{padding:8px 14px;justify-content:space-between}.rdl li b{color:var(--ok)}.rdl li i{color:var(--muted);font-style:normal}
+.cd>div{background:transparent}.cdN{font:800 140px/1 Tajawal,sans-serif;color:var(--star);animation:pop .4s ease-out}
+#rdBtn:disabled{background:var(--line);opacity:1}
+.win button{background:var(--dot);color:#fff;font-weight:800;width:100%;margin-top:12px}
 </style>
 <section id="play" class="wrap" hidden>
   <div class="bar"><button class="back" id="back" aria-label="رجوع">→</button><div class="t" id="lvTitle"></div><div class="stars" id="pStars">★ <b class="starN">0</b></div></div>
   <div class="score" id="score" hidden></div>
+  <div class="clue" id="clue" hidden></div>
   <div class="stage" id="stage">
     <div class="word" id="word"></div>
     <div class="layer" id="layer"></div>
@@ -156,10 +189,16 @@ button:focus-visible{outline:3px solid var(--star);outline-offset:2px}
   </div>
   <div class="acts"><button id="clear">مسح النقاط</button><button class="hint" id="hint"></button></div>
   <button class="ghostbtn" id="replay">أعد المرحلة من جديد</button>
-  <div class="msg" id="msg">اسحب النقاط وحطها فوق أو تحت الحرف</div>
+  <div class="msg" id="msg"></div>
   <div class="found"><h2 id="foundT"></h2><div class="chips" id="chips"></div></div>
   <div class="win" id="win" hidden><div><h3>خلّصتها!</h3><p id="winP"></p><button id="next">المرحلة اللي بعدها</button><button id="winHome" class="sec">الرئيسية</button></div></div>
   <div class="win" id="pick" hidden><div><h3 id="pickW"></h3><p>مين لقاها أول؟</p><div class="pickb" id="pickBtns"></div><button id="pickNo" class="sec">ما أحد، رجّعها</button></div></div>
+  <div class="win" id="got" hidden><div><p class="gotS">صح! أول واحد جابها</p><h3 id="gotN"></h3><div class="gotW" id="gotW"></div><p class="gotS">نكمل بعد لحظات…</p></div></div>
+  <div class="win cd" id="cd" hidden><div><p class="gotS" id="cdT"></p><div class="cdN" id="cdN"></div></div></div>
+  <div class="win" id="ready" hidden><div><h3 id="rdT"></h3><p id="rdP" class="gotS"></p><ul class="plist rdl" id="rdList"></ul><button id="rdBtn">مستعد ✓</button></div></div>
+  <div class="win" id="end" hidden><div><h3 id="endT"></h3><p id="endP"></p>
+    <button id="endGroup">العب مع أصحابك</button><button id="endList" class="sec">أعد مرحلة</button>
+    <button id="endReset" class="sec">ابدأ من جديد</button><button id="endHome" class="sec">الرئيسية</button></div></div>
 </section>
 <div class="ghost" id="ghost" hidden></div>
 
@@ -172,8 +211,8 @@ button:focus-visible{outline:3px solid var(--star);outline-offset:2px}
 .tbl td.a{font:700 34px/1.7 Amiri,serif}
 .okc{color:var(--ok)}.bad{color:var(--dot)}
 .lvchk{background:var(--card);border-radius:14px;padding:10px 14px;margin-bottom:10px}
-.lvchk .big{font:700 52px/1.6 Amiri,serif;display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
-.lvchk .big span{font-size:32px;color:var(--muted)}
+.lvchk .big{font:700 46px/1.6 Amiri,serif;display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+.lvchk .big span{font-size:30px;color:var(--muted)}
 .lvchk p{margin:0;font-size:14px}
 </style>
 <section id="check" class="wrap" hidden>
@@ -183,16 +222,17 @@ button:focus-visible{outline:3px solid var(--star);outline-offset:2px}
   <h2>٢. الحروف بدون نقاط في كل أشكالها</h2>
   <p class="note">كل خانة لازم تطلع حرف واضح بدون نقاط. لو طلع مربع فاضي أو علامة غريبة، فالخط ما يدعم الحرف.</p>
   <table class="tbl"><thead><tr><th>الحرف</th><th>منفصل</th><th>أول</th><th>وسط</th><th>آخر</th><th>آلي</th></tr></thead><tbody id="forms"></tbody></table>
-  <h2>٣. هياكل المراحل مقارنة بالكلمة الحقيقية</h2>
-  <p class="note">الهيكل (يمين) لازم يطلع متصل ويطابق شكل الكلمة الحقيقية (يسار) بالضبط، والفرق الوحيد النقاط.</p>
+  <h2>٣. هياكل المراحل مقارنة بالكلمات</h2>
+  <p class="note">الهيكل (يمين) لازم يطلع متصل ويطابق شكل الكلمة (يسار)، والفرق الوحيد النقاط.</p>
   <div id="lvChecks"></div>
+  <div id="clChecks" hidden></div>
 </section>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="levels.js"></script>
 <script>
 {
-const RAW = window.NAQQITHA_LEVELS || [], CFG = window.NAQQITHA_CONFIG || {};
+const CFG = window.NAQQITHA_CONFIG || {};
 const COST = CFG.hintCost ?? 3, TW = 'ـ', ZWJ = '‍';
 const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 // كل حرف منقوط ← هيكله بدون نقاط
@@ -203,33 +243,59 @@ const READ = {'ٮ':{b1:'ب',a2:'ت',a3:'ث',a1:'ن',b2:'ي'},'ں':{a1:'ن'},'ى'
   'د':{0:'د',a1:'ذ'},'ر':{0:'ر',a1:'ز'},'س':{0:'س',a3:'ش'},'ص':{0:'ص',a1:'ض'},'ط':{0:'ط',a1:'ظ'},'ع':{0:'ع',a1:'غ'},
   'ڡ':{a1:'ف',a2:'ق'},'ٯ':{a2:'ق'},'ه':{0:'ه',a2:'ة'}};
 const NONJOIN = new Set([...'اأإآدذرزوؤءة']);
+const DOTTED = new Set([...'بتثنيجخذزشضظغفقة']);
 const clean = w => String(w).replace(/[ً-ْٰـ\s]/g, '');
 const skeleton = w => { const a = [...clean(w)]; return a.map((c, i) => i === a.length - 1 && FINAL[c] ? FINAL[c] : (SKEL[c] || c)).join(''); };
+const okWord = w => !!w && [...w].some(c => DOTTED.has(c)) && /^[ابتثجحخدذرزسشصضطظعغفقكلمنهوية]+$/.test(w);
 
-const LEVELS = RAW.map(L => { const ws = (L.words || []).map(clean).filter(Boolean); const sk = skeleton(ws[0] || '');
-  return {sk, words: ws.filter(w => skeleton(w) === sk), bad: ws.filter(w => skeleton(w) !== sk)}; });
+// القسمين: الكلمات (w) والمرادفات (c)
+const MODES = {
+  w: {name: 'الكلمات', list: (window.NAQQITHA_LEVELS || []).map(L => {
+    const ws = (L.words || []).map(clean).filter(Boolean), sk = skeleton(ws[0] || '');
+    const good = ws.filter(w => skeleton(w) === sk && okWord(w));
+    return {sk, words: good, items: good.map(w => ({w, sk})), bad: ws.filter(w => !good.includes(w))}; }).filter(L => L.words.length)},
+  c: {name: 'المرادفات', list: (window.NAQQITHA_CLUES || []).map(L => { const items = [], bad = [];
+    for (const s of (L.clues || [])) { const k = String(s).indexOf('='), w = clean(String(s).slice(0, k)), c = String(s).slice(k + 1).trim();
+      if (k > 0 && c && okWord(w)) items.push({w, c, sk: skeleton(w)}); else bad.push(String(s)); }
+    return {sk: items[0]?.sk || '', words: items.map(x => x.w), items, bad}; }).filter(L => L.items.length)}
+};
+const LIST = m => MODES[m].list;
 
-let P = {stars: 0, lv: {}};
-try { P = Object.assign(P, JSON.parse(localStorage.getItem('naqqitha-v1')) || {}); } catch (e) {}
-const save = () => { try { localStorage.setItem('naqqitha-v1', JSON.stringify(P)); } catch (e) {} };
-const prog = i => { const o = (P.lv[i] ||= {found: [], hinted: []}); o.earned ||= [...o.found]; return o; };
-const foundIn = i => prog(i).found.filter(w => LEVELS[i].words.includes(w));
-const done = i => LEVELS[i].words.length > 0 && foundIn(i).length >= LEVELS[i].words.length;
-const cleared = i => done(i) || !!prog(i).cleared;     // خلّصها مرة وحدة على الأقل، حتى لو أعادها
-const open = i => CFG.unlockAll || i === 0 || cleared(i - 1);
+let P = {stars: 0, w: {}, c: {}};
+try { P = Object.assign(P, JSON.parse(localStorage.getItem('naqqitha-v3')) || {}); } catch (e) {}
+const save = () => { try { localStorage.setItem('naqqitha-v3', JSON.stringify(P)); } catch (e) {} };
+const prog = (m, i) => { const o = ((P[m] ||= {})[i] ||= {found: [], hinted: [], earned: []}); o.earned ||= []; return o; };
+const foundIn = (m, i) => prog(m, i).found.filter(w => LIST(m)[i].words.includes(w));
+const done = (m, i) => foundIn(m, i).length >= LIST(m)[i].words.length;
+const cleared = (m, i) => done(m, i) || !!prog(m, i).cleared;     // خلّصها مرة وحدة على الأقل، حتى لو أعادها
+const open = (m, i) => CFG.unlockAll || i === 0 || cleared(m, i - 1);
+const nextIdx = m => LIST(m).findIndex((_, i) => !cleared(m, i));  // -1 = خلّص كل المراحل
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
-function show(id) { for (const s of ['home','setup','online','play','check']) $(s).hidden = s !== id; document.querySelectorAll('.starN').forEach(e => e.textContent = AR(P.stars)); }
+function show(id) { for (const s of ['home','levels','setup','online','play','check']) $(s).hidden = s !== id; document.querySelectorAll('.starN').forEach(e => e.textContent = AR(P.stars)); }
 
 /* ---------- الرئيسية ---------- */
+const DESC = {w: 'هيكل واحد، ودوّر الكلمات المخفية فيه', c: 'تلميح، وجوابه كلمة وحدة بس'};
 function home() {
-  $('levels').innerHTML = LEVELS.map((L, i) => `<button class="lvl ${cleared(i) ? 'done' : ''} ${open(i) ? '' : 'lock'}" data-i="${i}">
-    <span class="sk">${esc(L.sk)}</span><small>المرحلة ${AR(i + 1)} · ${AR(foundIn(i).length)} من ${AR(L.words.length)}</small></button>`).join('');
+  $('modes').innerHTML = ['w'].map(m => { const N = LIST(m).length, n = nextIdx(m), c = LIST(m).filter((_, i) => cleared(m, i)).length;
+    const label = n < 0 ? 'خلّصت كل المراحل ✓' : (n === 0 && !foundIn(m, 0).length ? 'ابدأ' : `كمّل من المرحلة ${AR(n + 1)}`);
+    return `<div class="mode"><h2>${MODES[m].name}</h2><p>${DESC[m]}</p><div class="prog">${AR(c)} من ${AR(N)} مرحلة</div>
+      <button class="go" data-cont="${m}">${label}</button><button class="ghostbtn" data-all="${m}">كل المراحل</button></div>`; }).join('');
   show('home');
 }
-$('levels').addEventListener('click', e => { const b = e.target.closest('.lvl'); if (!b) return; const i = +b.dataset.i;
-  G = null; if (!open(i)) { b.animate?.([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}], 200); return; } start(i); });
+$('modes').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; G = null;
+  if (b.dataset.all) return levels(b.dataset.all);
+  const m = b.dataset.cont, n = nextIdx(m); if (n < 0) levels(m); else start(m, n); });
+let LM = 'w';
+function levels(m) { LM = m; $('lvlsT').textContent = `${MODES[m].name} · كل المراحل`;
+  $('grid').innerHTML = LIST(m).map((L, i) => `<button class="lvl ${cleared(m, i) ? 'done' : ''} ${open(m, i) ? '' : 'lock'}" data-i="${i}">
+    ${m === 'w' ? `<span class="sk">${esc(L.sk)}</span>` : `<span class="num">${AR(i + 1)}</span>`}
+    <small>${m === 'w' ? `المرحلة ${AR(i + 1)} · ` : ''}${AR(foundIn(m, i).length)} من ${AR(L.words.length)}</small></button>`).join('');
+  show('levels'); }
+$('grid').addEventListener('click', e => { const b = e.target.closest('.lvl'); if (!b) return; const i = +b.dataset.i; G = null;
+  if (!open(LM, i)) { b.animate?.([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}], 200); return; } start(LM, i); });
+$('backL').onclick = home;
 
 /* ---------- اللعب ---------- */
 let G = null;   // حالة اللعب الجماعي
@@ -237,20 +303,37 @@ let cur = null, slots = [], fs = 100, base = 0, sel = 0, drag = null, lock = fal
 const dotsHTML = (n, s, cls = '') => { const g = s * 0.55, d = `<i class="d"></i>`;
   const rows = n === 3 ? [1, 2] : [n]; return `<div class="grp ${cls}" style="--s:${s}px;--g:${g}px">${rows.map(k => `<div class="r">${d.repeat(k)}</div>`).join('')}</div>`; };
 document.querySelectorAll('.piece').forEach(b => b.innerHTML = dotsHTML(+b.dataset.n, 16));
+const PTS = 2;   // كل كلمة صح في اللعب الجماعي عليها نجمتين
+const myPf = () => (G?.pf || {})[NET?.me] || [];
+const foundNow = () => G ? (NET ? myPf() : G.found) : foundIn(cur.m, cur.i);
+const curItem = () => cur.L.items.find(x => !foundNow().includes(x.w)) || null;   // التلميح الحالي في المرادفات
 
-function start(i) {
-  const L = LEVELS[i]; cur = {i, L, chars: [...L.sk], dots: [...L.sk].map(() => null), offs: []};
+function start(m, i) {
+  cur = {m, i, L: LIST(m)[i], key: null};
+  $('lvTitle').textContent = G ? `${MODES[m].name} · ${AR(G.round)} من ${AR(G.stages)}` : `${MODES[m].name} · المرحلة ${AR(i + 1)}`;
+  $('pStars').hidden = !!G; $('replay').hidden = !!G; $('score').hidden = !G; $('pick').hidden = true; $('win').hidden = true; $('end').hidden = true; $('ready').hidden = true;
+  if (G && (!NET || NET.host)) markUsed(m, cur.L.sk);
+  if (G) renderScore(); sel = 0; markSel(); lock = false;
+  msg('اسحب النقاط وحطها فوق أو تحت الحرف'); show('play'); setTarget(); renderList();
+  if (G) countdown(); else { clearInterval(cdT); $('cd').hidden = true; }
+  document.fonts?.ready.then(layout);
+}
+// يرسم الهيكل المطلوب: في الكلمات هيكل المرحلة، وفي المرادفات هيكل جواب التلميح الحالي
+function setTarget() {
+  const it = cur.m === 'c' ? (curItem() || cur.L.items[cur.L.items.length - 1]) : null;
+  const sk = it ? it.sk : cur.L.sk, key = it ? it.w : sk;
+  $('clue').hidden = cur.m !== 'c';
+  if (it) $('clue').innerHTML = `<small>التلميح ${AR(cur.L.items.indexOf(it) + 1)} من ${AR(cur.L.items.length)}</small>${esc(it.c)}`;
+  if (cur.key === key) return; cur.key = key;
+  cur.chars = [...sk]; cur.dots = cur.chars.map(() => null); cur.offs = [];
   // نبني نص العرض: الهيكل + تطويل (ـ) بين الحروف المتصلة عشان تتباعد الأسنان وتسهل الإصابة
   let txt = ''; cur.chars.forEach((c, k) => { cur.offs[k] = txt.length; txt += c; const nx = cur.chars[k + 1];
     if (nx && !NONJOIN.has(c) && !(c === 'ل' && 'اأإآ'.includes(nx))) txt += TW; });
-  $('word').innerHTML = ''; $('word').append(document.createTextNode(txt)); const m = document.createElement('span'); m.className = 'bl'; $('word').append(m);
-  $('lvTitle').textContent = G ? `المرحلة ${AR(G.round)} من ${AR(G.stages)}` : `المرحلة ${AR(i + 1)}`;
-  $('pStars').hidden = !!G; $('replay').hidden = !!G; if (G && (!NET || NET.host)) markUsed(L.sk); $('score').hidden = !G; $('pick').hidden = true; if (G) renderScore(); $('win').hidden = true; sel = 0; markSel();
-  msg('اسحب النقاط وحطها فوق أو تحت الحرف'); show('play'); renderList(); layout();
-  document.fonts?.ready.then(layout);
+  $('word').innerHTML = ''; $('word').append(document.createTextNode(txt)); const mk = document.createElement('span'); mk.className = 'bl'; $('word').append(mk);
+  $('read').innerHTML = ''; layout();
 }
 function layout() {
-  if (!cur || $('play').hidden) return;
+  if (!cur || !cur.chars || $('play').hidden) return;
   const st = $('stage').getBoundingClientRect(), w = $('word'), tn = w.firstChild;
   fs = parseFloat(getComputedStyle(w).fontSize); base = w.querySelector('.bl').getBoundingClientRect().top - st.top;
   slots = [];
@@ -279,44 +362,63 @@ function reading() {
   let ok = true; const t = cur.chars.map((c, k) => { if (!READ[c]) return c; const d = cur.dots[k]; const r = READ[c][d ? d.p + d.n : 0]; if (!r) ok = false; return r || '؟'; }).join('');
   return {t, ok};
 }
-function place(k, p, n) {
-  if (lock) return; cur.dots[k] = {p, n}; draw(null, k); evaluate();
-}
+function place(k, p, n) { if (lock) return; cur.dots[k] = {p, n}; draw(null, k); evaluate(); }
+const isValid = t => cur.m === 'c' ? (curItem()?.w === t) : cur.L.words.includes(t);
 function evaluate() {
   const {t, ok} = reading(), r = $('read'), any = cur.dots.some(Boolean);
   r.className = 'read'; r.innerHTML = any ? `تقرأ: <b>${esc(t)}</b>` : '';
-  if (!ok) return;
-  if (G) { if (G.found.includes(t)) { msg('هالكلمة انحسبت قبل لـ ' + G.by[t]); return; }
-    if (cur.L.words.includes(t)) { lock = true; r.className = 'read ok'; navigator.vibrate?.(30);
-      if (NET) { claim(t); setTimeout(() => { if (lock) resetDots(); }, 3000); } else openPick(t); }
-    else if (any) msg('هالكلمة مو ضمن كلمات الهيكل، جرّبوا غيرها');
+  if (!ok || !any) return;
+  const wrong = cur.m === 'c' ? 'مو هي الجواب، جرّب تنقيط ثاني' : 'هالكلمة مو ضمن كلمات المرحلة، جرّب غيرها';
+  if (G) {
+    if (NET) {   // أونلاين: سباق، كل واحد يحل كلمات المرحلة بنفسه
+      if (myPf().includes(t)) { msg('لقيت هالكلمة قبل ✓'); return; }
+      if (isValid(t)) { lock = true; r.className = 'read ok'; navigator.vibrate?.(30); claim(t); setTimeout(() => { if (lock) resetDots(); }, 3000); }
+      else msg(wrong);
+      return; }
+    if (G.found.includes(t)) { msg('هالكلمة انحسبت قبل لـ ' + G.by[t]); return; }
+    if (isValid(t)) { lock = true; r.className = 'read ok'; navigator.vibrate?.(30); openPick(t); } else msg(wrong);
     return; }
-  const pr = prog(cur.i);
-  if (cur.L.words.includes(t)) {
-    if (pr.found.includes(t)) { msg('لقيت هالكلمة قبل ✓'); return; }
-    pr.found.push(t); const fresh = !pr.earned.includes(t);      // النجمة أول مرة بس، الإعادة ما تعطي نجوم زيادة
-    if (fresh) { pr.earned.push(t); P.stars++; } if (done(cur.i)) pr.cleared = true; save();
-    r.className = 'read ok'; msg(fresh ? 'كلمة صحيحة! +★' : 'كلمة صحيحة! (أخذت نجمتها قبل)'); navigator.vibrate?.(30);
-    show('play'); renderList(); lock = true;
-    setTimeout(() => { lock = false; cur.dots = cur.dots.map(() => null); draw(); r.innerHTML = ''; if (done(cur.i)) win(); }, 800);
-  } else if (any) msg('هالكلمة مو ضمن كلمات المرحلة، جرّب غيرها');
+  const pr = prog(cur.m, cur.i);
+  if (cur.m === 'w' && pr.found.includes(t)) { msg('لقيت هالكلمة قبل ✓'); return; }
+  if (!isValid(t)) { msg(wrong); return; }
+  pr.found.push(t); const fresh = !pr.earned.includes(t);      // النجمة أول مرة بس، الإعادة ما تعطي نجوم زيادة
+  if (fresh) { pr.earned.push(t); P.stars++; } if (done(cur.m, cur.i)) pr.cleared = true; save();
+  r.className = 'read ok'; msg(fresh ? 'صح! +★' : 'صح! (أخذت نجمتها قبل)'); navigator.vibrate?.(30);
+  show('play'); renderList(); lock = true;
+  setTimeout(afterSolve, 800);
 }
+function afterSolve() { lock = false; resetDots(); if (G ? G.found.length >= cur.L.words.length : done(cur.m, cur.i)) { if (!G) win(); } else { setTarget(); renderList(); } }
 function renderList() {
-  if (G) { $('foundT').textContent = `كلمات هالمرحلة: ${AR(G.found.length)} من ${AR(cur.L.words.length)}`;
-    $('chips').innerHTML = cur.L.words.map(w => G.found.includes(w) ? `<span class="chip on">${esc(w)} <small style="font:13px Tajawal">${esc(G.by[w])}</small></span>` : `<span class="chip">${esc(cur.L.sk)}</span>`).join('');
-    $('hint').textContent = 'المرحلة اللي بعدها'; return; }
-  const f = foundIn(cur.i), pr = prog(cur.i);
-  $('foundT').textContent = `الكلمات اللي لقيتها: ${AR(f.length)} من ${AR(cur.L.words.length)}`;
-  $('chips').innerHTML = cur.L.words.map(w => f.includes(w) ? `<span class="chip on ${pr.hinted.includes(w) ? 'h' : ''}">${esc(w)}</span>` : `<span class="chip">${esc(cur.L.sk)}</span>`).join('');
-  $('hint').textContent = `تلميح (${AR(COST)} ★)`;
+  const f = foundNow(), hinted = G ? [] : prog(cur.m, cur.i).hinted, isC = cur.m === 'c', item = isC && curItem();
+  $('foundT').textContent = `${isC ? 'التلميحات اللي حليتها' : (G ? (NET ? 'كلماتك في هالمرحلة' : 'كلمات هالمرحلة') : 'الكلمات اللي لقيتها')}: ${AR(f.length)} من ${AR(cur.L.words.length)}`;
+  $('chips').className = isC ? 'cls' : 'chips';
+  $('chips').innerHTML = isC
+    ? cur.L.items.map(x => { const on = f.includes(x.w);
+        return `<div class="cl ${on ? 'on' : ''} ${hinted.includes(x.w) ? 'h' : ''} ${item === x ? 'cur' : ''}"><span>${esc(x.c)}${on && G ? `<small>${esc(G.by[x.w])}</small>` : ''}</span><b>${on ? esc(x.w) : '؟'}</b></div>`; }).join('')
+    : cur.L.words.map(w => f.includes(w) ? `<span class="chip on ${hinted.includes(w) ? 'h' : ''}">${esc(w)}${G && !NET ? ` <small>${esc(G.by[w])}</small>` : ''}</span>` : `<span class="chip">${esc(cur.L.sk)}</span>`).join('');
+  $('hint').textContent = G ? (NET && !NET.host ? 'دوّر الجواب' : 'تخطَّ المرحلة') : `${isC ? 'اكشف الجواب' : 'تلميح'} (${AR(COST)} ★)`;
 }
-function win() { $('win').querySelector('h3').textContent = 'خلّصتها!'; $('next').textContent = 'المرحلة اللي بعدها'; $('winP').textContent = `لقيت كل كلمات المرحلة ${AR(cur.i + 1)}. نجومك: ${AR(P.stars)}`;
-  $('next').hidden = cur.i + 1 >= LEVELS.length; $('win').hidden = false; }
+function win() {
+  const m = cur.m;
+  if (nextIdx(m) < 0) return showEnd(m);
+  $('win').querySelector('h3').textContent = 'خلّصتها!'; $('next').textContent = 'المرحلة اللي بعدها';
+  $('winP').textContent = `خلّصت المرحلة ${AR(cur.i + 1)} من ${MODES[m].name}. نجومك: ${AR(P.stars)}`;
+  $('next').hidden = cur.i + 1 >= LIST(m).length; $('win').hidden = false; }
+// شاشة نهاية القسم
+function showEnd(m) {
+  $('endT').textContent = `خلّصت ${MODES[m].name} كاملة!`;
+  $('endP').textContent = `${AR(LIST(m).length)} مرحلة · نجومك: ${AR(P.stars)} ★ · مراحل جديدة قريباً`;
+  $('end').hidden = false; }
+$('endGroup').onclick = () => { $('end').hidden = true; setup(); };
+$('endList').onclick = () => { $('end').hidden = true; levels(cur.m); };
+$('endHome').onclick = () => { $('end').hidden = true; home(); };
+$('endReset').onclick = () => { const m = cur.m;   // يصفّر القسم، والنجوم اللي أخذها تبقى بس ما تتكرر
+  LIST(m).forEach((_, i) => { const pr = prog(m, i); pr.found = []; pr.hinted = []; pr.cleared = false; }); save(); $('end').hidden = true; start(m, 0); };
 const msg = t => $('msg').textContent = t;
 function markSel() { document.querySelectorAll('.piece').forEach(b => b.classList.toggle('sel', +b.dataset.n === sel)); }
 
 // سحب النقاط من الصينية
-$('tray').addEventListener('pointerdown', e => { const b = e.target.closest('.piece'); if (!b) return; e.preventDefault();
+$('tray').addEventListener('pointerdown', e => { const b = e.target.closest('.piece'); if (!b || !$('got').hidden || !$('cd').hidden) return; e.preventDefault();
   b.setPointerCapture(e.pointerId); drag = {n: +b.dataset.n, x0: e.clientX, y0: e.clientY, moved: false, t: null}; });
 $('tray').addEventListener('pointermove', e => { if (!drag) return;
   if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return;
@@ -333,63 +435,75 @@ $('tray').addEventListener('pointerup', endDrag); $('tray').addEventListener('po
 $('stage').addEventListener('click', e => {
   if (sel) { const t = target(e.clientX, e.clientY); if (t) place(t.k, t.p, sel); return; }
   const t = target(e.clientX, e.clientY, true); if (t && !lock) { cur.dots[t.k] = null; draw(); evaluate(); msg('شلت النقاط'); } });
-$('replay').onclick = () => { if (lock || G) return; const pr = prog(cur.i); if (done(cur.i)) pr.cleared = true;
-  pr.found = []; pr.hinted = []; save(); start(cur.i); msg('بدأت المرحلة من جديد. النجوم تنحسب للكلمات أول مرة بس'); };
+$('replay').onclick = () => { if (lock || G) return; const pr = prog(cur.m, cur.i); if (done(cur.m, cur.i)) pr.cleared = true;
+  pr.found = []; pr.hinted = []; save(); start(cur.m, cur.i); msg('بدأت المرحلة من جديد. النجوم تنحسب أول مرة بس'); };
 $('clear').onclick = () => { if (lock) return; cur.dots = cur.dots.map(() => null); draw(); evaluate(); };
-$('hint').onclick = () => { if (G) { if (NET && !NET.host) { msg('بس صاحب الغرفة يقدر ينقل للمرحلة اللي بعدها'); return; } if (!lock) nextSkel(); return; } const f = foundIn(cur.i), left = cur.L.words.filter(w => !f.includes(w));
-  if (!left.length) return; if (P.stars < COST) { msg(`تحتاج ${AR(COST)} نجوم للتلميح، عندك ${AR(P.stars)}`); return; }
-  const w = left[Math.floor(Math.random() * left.length)], pr = prog(cur.i); P.stars -= COST; pr.found.push(w); pr.hinted.push(w); if (done(cur.i)) pr.cleared = true; save();
-  msg(`التلميح كشف: ${w}`); show('play'); renderList(); if (done(cur.i)) win(); };
+$('hint').onclick = () => {
+  if (G) { if (NET && !NET.host) { msg('بس صاحب الغرفة يقدر ينقل للمرحلة اللي بعدها'); return; } if (!lock && !G.wait) advance(); return; }
+  if (lock) return; const f = foundIn(cur.m, cur.i), left = cur.L.words.filter(w => !f.includes(w));
+  if (!left.length) return; if (P.stars < COST) { msg(`تحتاج ${AR(COST)} نجوم، عندك ${AR(P.stars)}`); return; }
+  const w = cur.m === 'c' ? curItem().w : left[Math.floor(Math.random() * left.length)], pr = prog(cur.m, cur.i);
+  P.stars -= COST; pr.found.push(w); pr.hinted.push(w); if (done(cur.m, cur.i)) pr.cleared = true; save();
+  msg(`التلميح كشف: ${w}`); show('play'); resetDots(); if (done(cur.m, cur.i)) { renderList(); win(); } else { setTarget(); renderList(); } };
 $('back').onclick = leave; $('back2').onclick = home; $('back3').onclick = home;
-$('next').onclick = () => NET ? newRoundOnline() : G ? startGroup() : start(cur.i + 1);
+$('next').onclick = () => NET ? startReady('new') : G ? startGroup() : start(cur.m, cur.i + 1);
 $('winHome').onclick = leave;
+// يمنع تكبير الشاشة بالإصبعين في سفاري
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('dblclick', e => e.preventDefault(), {passive: false});
 
 /* ---------- اللعب الجماعي ---------- */
-let names = [], tgt = 10;
-try { const o = JSON.parse(localStorage.getItem('naqqitha-group')) || {}; names = o.names || []; tgt = o.tgt || 10; } catch (e) {}
-const saveG = () => { try { localStorage.setItem('naqqitha-group', JSON.stringify({names, tgt})); } catch (e) {} };
+let names = [], tgt = 5, gm = 'w';
+try { const o = JSON.parse(localStorage.getItem('naqqitha-group')) || {}; names = o.names || []; tgt = Math.min(10, Math.max(5, +o.tgt || 5)); gm = 'w'; } catch (e) {}
+const saveG = () => { try { localStorage.setItem('naqqitha-group', JSON.stringify({names, tgt, gm})); } catch (e) {} };
+const segOn = () => { document.querySelectorAll('#tgt button,#tgt2 button').forEach(b => b.classList.toggle('on', +b.dataset.t === tgt));
+  document.querySelectorAll('#gm button,#gm2 button').forEach(b => b.classList.toggle('on', b.dataset.m === gm)); };
 function setup() {
   $('plist').innerHTML = names.map((n, i) => `<li><span>${esc(n)}</span><button type="button" data-i="${i}" aria-label="احذف">×</button></li>`).join('');
-  document.querySelectorAll('#tgt button').forEach(b => b.classList.toggle('on', +b.dataset.t === tgt));
-  $('goGroup').disabled = names.length < 2; $('goGroup').textContent = names.length < 2 ? 'أضف لاعبين على الأقل' : 'ابدأ اللعب';
+  segOn(); $('goGroup').disabled = names.length < 2; $('goGroup').textContent = names.length < 2 ? 'أضف لاعبين على الأقل' : 'ابدأ اللعب';
   show('setup');
 }
 $('toGroup').onclick = setup;
 $('addF').onsubmit = e => { e.preventDefault(); const v = $('nameIn').value.trim();
   if (v && !names.includes(v) && names.length < 8) { names.push(v); saveG(); } $('nameIn').value = ''; setup(); $('nameIn').focus(); };
 $('plist').onclick = e => { const b = e.target.closest('button'); if (!b) return; names.splice(+b.dataset.i, 1); saveG(); setup(); };
-$('tgt').onclick = e => { const b = e.target.closest('button'); if (!b) return; tgt = +b.dataset.t; saveG(); setup(); };
+for (const id of ['tgt', 'tgt2', 'gm', 'gm2']) $(id).onclick = e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.t) tgt = +b.dataset.t; if (b.dataset.m) gm = b.dataset.m; saveG(); segOn(); };
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-// المراحل اللي انلعبت في اللعب الجماعي ما ترجع لين تخلص كل المراحل (محفوظة بالهيكل)
-let USED = []; try { USED = JSON.parse(localStorage.getItem('naqqitha-used')) || []; } catch (e) {}
-function markUsed(sk) { if (USED.includes(sk)) return; USED.push(sk);
-  if (LEVELS.every(L => USED.includes(L.sk))) USED = [sk];    // خلصت كلها، نبدأ دورة جديدة
-  try { localStorage.setItem('naqqitha-used', JSON.stringify(USED)); } catch (e) {} }
-function freshOrder() { const all = LEVELS.map((_, i) => i).filter(i => LEVELS[i].words.length);
-  const un = all.filter(i => !USED.includes(LEVELS[i].sk)); return [...shuffle(un), ...shuffle(all.filter(i => !un.includes(i)))]; }
+// المراحل اللي انلعبت في اللعب الجماعي ما ترجع لين تخلص كل مراحل القسم
+let USED = []; try { USED = JSON.parse(localStorage.getItem('naqqitha-used2')) || []; } catch (e) {}
+function markUsed(m, sk) { const k = m + ':' + sk; if (USED.includes(k)) return; USED.push(k);
+  if (LIST(m).every(L => USED.includes(m + ':' + L.sk))) USED = USED.filter(x => !x.startsWith(m + ':')).concat(k);   // خلصت كلها، دورة جديدة
+  try { localStorage.setItem('naqqitha-used2', JSON.stringify(USED)); } catch (e) {} }
+// يختار المراحل (اللي ما انلعبت أول) ويرتبها من الأسهل للأصعب حسب ترتيبها في ملف الكلمات
+function freshOrder(m, n) { const all = LIST(m).map((_, i) => i);
+  const un = shuffle(all.filter(i => !USED.includes(m + ':' + LIST(m)[i].sk))), used = shuffle(all.filter(i => !un.includes(i)));
+  const pick = [...un, ...used].slice(0, n || all.length).sort((a, b) => a - b);
+  return [...pick, ...all.filter(i => !pick.includes(i))]; }
 function startGroup() {
-  G = {players: names.map(n => ({n, s: 0, t: 0})), stages: tgt, over: false, order: freshOrder(), pos: 0, round: 1, found: [], by: {}};
-  start(G.order[0]);
+  G = {m: gm, players: names.map((n, i) => ({id: 'p' + i, n, s: 0, t: 0})), stages: tgt, over: false, order: freshOrder(gm, tgt), pos: 0, round: 1, found: [], by: {}, pf: {}, pt: {}};
+  start(G.m, G.order[0]);
 }
 $('goGroup').onclick = () => { if (names.length >= 2) startGroup(); };
 function nextSkel() {
+  G.wait = null; $('ready').hidden = true;
   if (G.round >= G.stages) { G.over = true; if (NET) hostBroadcast(); else showOver(G); return; }   // خلصت المراحل
-  G.pos++; G.round++; if (G.pos >= G.order.length) { G.pos = 0; G.order = freshOrder(); }
-  G.found = []; G.by = {};
-  if (NET) hostBroadcast(); else start(G.order[G.pos]);
+  G.pos++; G.round++; if (G.pos >= G.order.length) { G.pos = 0; G.order = freshOrder(G.m, G.stages); }
+  G.found = []; G.by = {}; G.pf = {}; G.pt = {}; G.done = null;
+  if (NET) hostBroadcast(); else start(G.m, G.order[G.pos]);
 }
 function renderScore() {
   const top = Math.max(...G.players.map(p => p.s));
-  $('score').innerHTML = G.players.map(p => `<span class="pl ${p.s && p.s === top ? 'lead' : ''}">${esc(p.n)} <b>${AR(p.s)}</b></span>`).join('') +
-    `<span class="pl" style="color:var(--muted)">المرحلة ${AR(G.round)} من ${AR(G.stages)}</span>`;
+  const n = cur ? cur.L.words.length : 3;
+  $('score').innerHTML = G.players.map(p => `<span class="pl ${p.s && p.s === top ? 'lead' : ''}">${esc(p.n)}${NET && p.id === NET.me ? ' (أنت)' : ''} <b>${AR(p.s)} ★</b> <small style="color:var(--muted)">${AR(((G.pf || {})[p.id] || []).length)}/${AR(n)}</small></span>`).join('');
 }
 // الترتيب: الأكثر نقاط، ولو تعادلوا يفوز اللي وصل لنقاطه أول
 const ranking = st => [...st.players].sort((a, b) => b.s - a.s || a.t - b.t);
 function showOver(st) {
   const r = ranking(st), w = r[0], me = NET && st.players.find(p => p.id === NET.me);
   const tie = r[1] && r[1].s === w.s;
-  $('win').querySelector('h3').textContent = !w.s ? 'ما أحد جمع نقاط' : me ? (me.n === w.n ? 'فزت!' : `فاز ${w.n}`) : `فاز ${w.n}!`;
-  $('winP').textContent = `خلصت ${AR(st.stages)} مراحل. ${tie && w.s ? 'تعادل بالنقاط، وفاز اللي وصل لها أول. ' : ''}` + r.map(q => `${q.n}: ${AR(q.s)}`).join(' · ');
+  $('win').querySelector('h3').textContent = !w.s ? 'ما أحد جمع نجوم' : me ? (me.n === w.n ? 'فزت!' : `فاز ${w.n}`) : `فاز ${w.n}!`;
+  $('winP').textContent = `خلصت ${AR(st.stages)} مراحل. ${tie && w.s ? 'تعادل بالنجوم، وفاز اللي وصل لها أول. ' : ''}` + r.map(q => `${q.n}: ${AR(q.s)} ★`).join(' · ');
   $('next').hidden = !!(NET && !NET.host); $('next').textContent = 'جولة جديدة'; $('win').hidden = false;
 }
 function openPick(t) {
@@ -397,12 +511,53 @@ function openPick(t) {
   $('pickBtns').innerHTML = G.players.map((p, i) => `<button type="button" data-i="${i}">${esc(p.n)}</button>`).join('');
   $('pick').hidden = false;
 }
-const resetDots = () => { cur.dots = cur.dots.map(() => null); draw(); $('read').innerHTML = ''; lock = false; };
+const resetDots = () => { if (!cur?.dots) return; cur.dots = cur.dots.map(() => null); draw(); $('read').innerHTML = ''; lock = false; };
+// وقفة عند الكل: مين جاب الكلمة أول والكلمة الصح، وبعدها نكمل
+const GOT_MS = 2200; let gotT = 0;
+function showGot(name, word, mine) {
+  $('gotN').textContent = mine ? 'أنت جبتها!' : name; $('gotW').textContent = word;
+  $('got').hidden = false; lock = true; navigator.vibrate?.(mine ? [30, 40, 30] : 20);
+  clearTimeout(gotT); gotT = setTimeout(() => { $('got').hidden = true; lock = false; }, GOT_MS); }
+// عد تنازلي ٣ ٢ ١ قبل كل مرحلة في اللعب الجماعي
+let cdT = 0;
+function countdown() { let n = 3; clearInterval(cdT); lock = true;
+  $('cdT').textContent = `${MODES[cur.m].name} · المرحلة ${AR(G.round)} من ${AR(G.stages)}`;
+  const tick = () => { if (n === 0) { clearInterval(cdT); $('cd').hidden = true; lock = false; return; }
+    const el = $('cdN'); el.textContent = AR(n); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; n--; };
+  $('cd').hidden = false; tick(); cdT = setInterval(tick, 1000); }
+// بعد كل مرحلة: الكل لازم يضغط «مستعد» قبل المرحلة اللي بعدها (وقبل الجولة الجديدة)
+function advance() { if (G.round >= G.stages) return nextSkel(); startReady('stage'); }
+function startReady(kind) {
+  if (!NET) { G.wait = {next: kind, ready: []}; return showReady(G); }      // جوال واحد: زر واحد يكفي
+  if (!NET.host) return; G.wait = {next: kind, ready: []}; hostBroadcast(); }
+function showReady(st) {
+  const w = st.wait, nextNo = st.round + 1;
+  const n = cur ? cur.L.words.length : 3, cnt = p => ((st.pf || {})[p.id] || []).length, me = NET?.me;
+  // ترتيب المرحلة: اللي حل أكثر، ولو تساووا اللي خلّص أول
+  const rows = w.next === 'new' ? st.players : [...st.players].sort((a, b) => cnt(b) - cnt(a) || ((st.pt || {})[a.id] || 9e15) - ((st.pt || {})[b.id] || 9e15));
+  const top = rows[0], fin = w.next !== 'new' && top && cnt(top) >= n;
+  $('rdT').textContent = w.next === 'new' ? 'جولة جديدة؟' : fin ? (top.id === me ? 'حليتها كاملة أول واحد!' : `${top.n} حلها كاملة!`) : `خلصت المرحلة ${AR(st.round)}`;
+  $('rdP').textContent = w.next === 'new' ? 'نبدأ لما الكل يكون مستعد' : `المرحلة ${AR(nextNo)} من ${AR(st.stages)} تبدأ لما الكل يكون مستعد`;
+  const line = (p, i) => `<li><span>${w.next === 'new' ? '' : AR(i + 1) + '. '}${esc(p.n)}${p.id === me ? ' (أنت)' : ''}${w.next === 'new' ? '' : `<br><small style="color:var(--muted)">${AR(cnt(p))} من ${AR(n)} · +${AR(cnt(p) * PTS)} ★</small>`}</span>`;
+  if (!NET) { $('rdList').innerHTML = rows.map((p, i) => line(p, i) + '</li>').join(''); $('rdBtn').disabled = false; $('rdBtn').textContent = 'يلا نكمل'; }
+  else { const mine = w.ready.includes(me);
+    $('rdList').innerHTML = rows.map((p, i) => line(p, i) + (w.ready.includes(p.id) ? '<b>مستعد ✓</b>' : '<i>ننتظره…</i>') + '</li>').join('');
+    $('rdBtn').disabled = mine; $('rdBtn').textContent = mine ? `ننتظر الباقين (${AR(w.ready.length)} من ${AR(st.players.length)})` : 'مستعد ✓'; }
+  $('got').hidden = true; $('win').hidden = true; $('ready').hidden = false; }
+$('rdBtn').onclick = () => { if (!G?.wait) return;
+  if (!NET) { G.wait = null; $('ready').hidden = true; return nextSkel(); }
+  if (NET.host) hostReady('host'); else NET.conn.send({t: 'ready'}); $('rdBtn').disabled = true; };
+function hostReady(pid) { if (!G.wait || !G.players.some(p => p.id === pid)) return;
+  if (!G.wait.ready.includes(pid)) G.wait.ready.push(pid); checkReady(); }
+function checkReady() { if (!G.wait) return;
+  if (G.players.every(p => G.wait.ready.includes(p.id))) { const k = G.wait.next; G.wait = null; if (k === 'new') newRoundOnline(); else nextSkel(); }
+  else hostBroadcast(); }
 $('pickBtns').onclick = e => { const b = e.target.closest('button'); if (!b) return; const p = G.players[+b.dataset.i], t = $('pickW').textContent;
-  p.s++; p.t = Date.now(); G.found.push(t); G.by[t] = p.n; $('pick').hidden = true; resetDots(); renderScore(); renderList();
-  msg(`نقطة لـ ${p.n}`);
-  if (G.found.length >= cur.L.words.length) { msg(G.round >= G.stages ? 'خلصت آخر مرحلة…' : 'خلصت كلمات المرحلة، جاتكم اللي بعدها…'); lock = true; setTimeout(() => { lock = false; nextSkel(); }, 1200); } };
-$('pickNo').onclick = () => { $('pick').hidden = true; resetDots(); msg('رجّعنا الكلمة، للحين ما انحسبت لأحد'); };
+  p.s += PTS; p.t = G.pt[p.id] = Date.now(); G.found.push(t); G.by[t] = p.n; (G.pf[p.id] ||= []).push(t); $('pick').hidden = true; resetDots(); renderScore();
+  msg(`+${AR(PTS)} ★ لـ ${p.n}`);
+  if (G.found.length >= cur.L.words.length) { renderList(); lock = true; setTimeout(() => { lock = false; advance(); }, 700); }
+  else { setTarget(); renderList(); } };
+$('pickNo').onclick = () => { $('pick').hidden = true; resetDots(); msg('رجّعناها، للحين ما انحسبت لأحد'); };
 addEventListener('resize', layout);
 
 /* ---------- اللعب أونلاين (PeerJS: الجوالات تتصل ببعض مباشرة، وجوال صاحب الغرفة هو الحكم) ---------- */
@@ -410,15 +565,14 @@ let NET = null, shownRound = 0, lastSeen = '';
 const PREFIX = 'naqqitha-wamda-';
 try { $('onName').value = localStorage.getItem('naqqitha-me') || ''; } catch (e) {}
 function onlineScreen() {
-  $('onEntry').hidden = false; $('onLobby').hidden = true; $('onMsg').textContent = typeof Peer === 'undefined' ? 'اللعب أونلاين يشتغل من رابط GitHub حقك، مو داخل معاينة Claude.' : '';
-  document.querySelectorAll('#tgt2 button').forEach(b => b.classList.toggle('on', +b.dataset.t === tgt)); show('online');
+  $('onEntry').hidden = false; $('onLobby').hidden = true; $('onMsg').textContent = typeof Peer === 'undefined' ? 'اللعب أونلاين يشتغل من رابط اللعبة على GitHub، مو داخل معاينة Claude.' : '';
+  segOn(); show('online');
 }
 $('toOnline').onclick = onlineScreen;
 $('back4').onclick = leave;
-$('tgt2').onclick = e => { const b = e.target.closest('button'); if (!b) return; tgt = +b.dataset.t; saveG(); onlineScreen(); };
 function myName() { const n = $('onName').value.trim(); if (!n) { $('onMsg').textContent = 'اكتب اسمك أول'; $('onName').focus(); return null; }
   try { localStorage.setItem('naqqitha-me', n); } catch (e) {} return n; }
-function leave() { try { NET?.peer.destroy(); } catch (e) {} NET = null; G = null; $('win').hidden = true; $('pick').hidden = true; home(); }
+function leave() { try { NET?.peer.destroy(); } catch (e) {} NET = null; G = null; clearTimeout(gotT); clearInterval(cdT); $('got').hidden = true; $('ready').hidden = true; $('cd').hidden = true; $('win').hidden = true; $('pick').hidden = true; $('end').hidden = true; home(); }
 function peerErr(e) { const m = {'peer-unavailable': 'ما لقيت غرفة بهالرمز، تأكد منه', 'network': 'فيه مشكلة في الاتصال بالإنترنت', 'unavailable-id': 'الرمز مستخدم، جرّب مرة ثانية'}[e.type] || 'صار خطأ في الاتصال، جرّب مرة ثانية';
   $('onMsg').textContent = m; if (!$('play').hidden) msg(m); }
 
@@ -426,14 +580,15 @@ $('mkRoom').onclick = () => { const n = myName(); if (!n || typeof Peer === 'und
   const code = String(Math.floor(1000 + Math.random() * 9000)); $('onMsg').textContent = 'جاري إنشاء الغرفة…';
   const peer = new Peer(PREFIX + code);
   peer.on('open', () => { NET = {host: true, peer, conns: [], me: 'host', code};
-    G = {players: [{id: 'host', n, s: 0, t: 0}], stages: tgt, over: false, order: freshOrder(), pos: 0, round: 1, found: [], by: {}, started: false, winner: null, last: null};
+    G = {m: gm, players: [{id: 'host', n, s: 0, t: 0}], stages: tgt, over: false, order: freshOrder(gm, tgt), pos: 0, round: 1, found: [], by: {}, pf: {}, pt: {}, started: false, last: null};
     lobby(); });
   peer.on('error', peerErr);
   peer.on('connection', c => { NET.conns.push(c);
     c.on('data', d => { if (!d || typeof d !== 'object') return;
       if (d.t === 'join' && !G.players.some(p => p.id === c.peer)) { G.players.push({id: c.peer, n: String(d.n).slice(0, 14), s: 0, t: 0}); hostBroadcast(); }
-      if (d.t === 'claim') hostClaim(c.peer, String(d.w)); });
-    c.on('close', () => { NET.conns = NET.conns.filter(x => x !== c); G.players = G.players.filter(p => p.id !== c.peer); hostBroadcast(); }); });
+      if (d.t === 'claim') hostClaim(c.peer, String(d.w));
+      if (d.t === 'ready') hostReady(c.peer); });
+    c.on('close', () => { NET.conns = NET.conns.filter(x => x !== c); G.players = G.players.filter(p => p.id !== c.peer); if (G.wait) checkReady(); else hostBroadcast(); }); });
 };
 $('joinF').onsubmit = e => { e.preventDefault(); const n = myName(), code = $('onCode').value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
   if (!n || typeof Peer === 'undefined') return; if (!/^\d{4}$/.test(code)) { $('onMsg').textContent = 'الرمز ٤ أرقام'; return; }
@@ -447,33 +602,33 @@ $('joinF').onsubmit = e => { e.preventDefault(); const n = myName(), code = $('o
 function hostBroadcast() { for (const c of NET.conns) if (c.open) c.send(G); applyState(G); }
 function claim(w) { if (NET.host) hostClaim('host', w); else NET.conn.send({t: 'claim', w}); }
 function hostClaim(pid, w) {
-  if (!G.started || G.over) return; const L = LEVELS[G.order[G.pos]], p = G.players.find(q => q.id === pid);
-  if (!p || !L.words.includes(w) || G.found.includes(w)) return;           // أول واحد يوصل للحكم هو اللي ياخذها
-  p.s++; p.t = Date.now(); G.found.push(w); G.by[w] = p.n; G.last = {w, n: p.n, k: Date.now()};
-  hostBroadcast();
-  if (G.found.length >= L.words.length) setTimeout(() => { if (NET?.host && G.found.length >= L.words.length) nextSkel(); }, 1500);
+  if (!G.started || G.over || G.wait) return; const L = LIST(G.m)[G.order[G.pos]], p = G.players.find(q => q.id === pid);
+  G.pf ||= {}; G.pt ||= {}; const mine = (G.pf[pid] ||= []);
+  if (!p || mine.includes(w) || !L.words.includes(w)) return;
+  mine.push(w); p.s += PTS; p.t = G.pt[pid] = Date.now(); G.last = {w, n: p.n, id: pid, c: mine.length, k: Date.now()};
+  if (mine.length >= L.words.length) { G.done = pid; advance(); }   // أول واحد يخلّص كلمات المرحلة كلها توقف المرحلة عند الكل
+  else hostBroadcast();
 }
-function newRoundOnline() { if (!NET.host) return; G.players.forEach(p => { p.s = 0; p.t = 0; }); G.over = false; G.last = null; G.round = 0; G.found = []; G.by = {};
-  G.order = freshOrder(); G.pos = 0; G.round = 1; shownRound = -1; hostBroadcast(); }
+function newRoundOnline() { if (!NET.host) return; G.players.forEach(p => { p.s = 0; p.t = 0; }); G.over = false; G.last = null; G.found = []; G.by = {}; G.pf = {}; G.pt = {}; G.done = null;
+  G.order = freshOrder(G.m, G.stages); G.pos = 0; G.round = 1; shownRound = -1; hostBroadcast(); }
 function lobby() {
   $('onEntry').hidden = true; $('onLobby').hidden = false; $('onMsg').textContent = ''; $('roomCode').textContent = NET.code;
   $('lobbyList').innerHTML = G.players.map(p => `<li><span>${esc(p.n)}${p.id === NET.me ? ' (أنت)' : ''}</span></li>`).join('');
   $('goOnline').hidden = !NET.host; $('goOnline').disabled = G.players.length < 2;
-  $('lobbyMsg').textContent = NET.host ? (G.players.length < 2 ? 'ننتظر لاعب ثاني على الأقل' : `عدد المراحل: ${AR(G.stages)}`) : 'ننتظر صاحب الغرفة يبدأ…';
+  $('lobbyMsg').textContent = (NET.host ? (G.players.length < 2 ? 'ننتظر لاعب ثاني على الأقل · ' : '') : 'ننتظر صاحب الغرفة يبدأ… · ') + `${MODES[G.m].name} · ${AR(G.stages)} مراحل`;
   show('online');
 }
 $('goOnline').onclick = () => { if (!NET?.host || G.players.length < 2) return; G.started = true; hostBroadcast(); };
 function applyState(st) {
-  if (!st || !Array.isArray(st.players)) return;
+  if (!st || !Array.isArray(st.players) || !MODES[st.m]) return;
   G = st; if (!st.started) { lobby(); return; }
-  if ($('play').hidden || st.round !== shownRound) { shownRound = st.round; start(st.order[st.pos]); }
-  else { renderScore(); renderList(); }
+  if ($('play').hidden || st.round !== shownRound) { shownRound = st.round; start(st.m, st.order[st.pos]); }
+  else { renderScore(); setTarget(); renderList(); }
   const me = st.players.find(p => p.id === NET.me);
   if (st.last && st.last.k + st.last.w !== lastSeen) { lastSeen = st.last.k + st.last.w;
-    const mine = me && st.last.n === me.n; msg(mine ? `نقطة لك على «${st.last.w}»!` : `${st.last.n} لقى «${st.last.w}»`);
-    if (mine || reading().t === st.last.w) resetDots(); }
-  $('hint').textContent = NET.host ? 'المرحلة اللي بعدها' : 'ابحث عن كلمة ثانية';
-  if (st.over) showOver(st); else $('win').hidden = true;
+    const mine = st.last.id === NET.me;   // الكلمة نفسها ما تنكشف للباقين
+    if (mine) { msg(`صح! «${st.last.w}» +${AR(PTS)} ★`); resetDots(); } else msg(`${st.last.n} لقى كلمة (${AR(st.last.c)} من ${AR(cur.L.words.length)})`); }
+  if (st.wait) showReady(st); else { $('ready').hidden = true; if (st.over) showOver(st); else $('win').hidden = true; }
 }
 
 /* ---------- فحص رسم الحروف ---------- */
@@ -489,8 +644,10 @@ async function check() {
   $('forms').innerHTML = LETTERS.map(c => { const sig = inkSig(c), good = loaded && sig !== tofu && !sig.startsWith('0:');
     const j = !'در'.includes(c);
     return `<tr><td class="a">${c}</td><td class="a">${c}</td><td class="a">${j ? c + ZWJ : '—'}</td><td class="a">${j ? ZWJ + c + ZWJ : '—'}</td><td class="a">${ZWJ + c}</td><td class="${good ? 'okc' : 'bad'}">${good ? '✓' : '✗'}</td></tr>`; }).join('');
-  $('lvChecks').innerHTML = LEVELS.map((L, i) => `<div class="lvchk"><div class="big">${esc(L.sk)}<span>${esc(L.words[0] || '')}</span></div>
-    <p>المرحلة ${AR(i + 1)}: <span class="okc">${AR(L.words.length)} كلمات مطابقة</span>${L.bad.length ? ` · <span class="bad">كلمات هيكلها مختلف وانشالت: ${esc(L.bad.join('، '))}</span>` : ''}</p></div>`).join('');
+  $('lvChecks').innerHTML = LIST('w').map((L, i) => `<div class="lvchk"><div class="big">${esc(L.sk)}<span>${esc(L.words.join('، '))}</span></div>
+    <p>المرحلة ${AR(i + 1)}: <span class="okc">${AR(L.words.length)} كلمات مطابقة</span>${L.bad.length ? ` · <span class="bad">انشالت: ${esc(L.bad.join('، '))}</span>` : ''}</p></div>`).join('');
+  $('clChecks').innerHTML = LIST('c').map((L, i) => `<div class="lvchk"><p>المرحلة ${AR(i + 1)}</p><div class="big" style="font-size:34px">${L.items.map(x => `${esc(x.sk)}<span style="font-size:22px">${esc(x.w)}</span>`).join(' ')}</div>
+    ${L.bad.length ? `<p class="bad">تلميحات انشالت: ${esc(L.bad.join(' | '))}</p>` : ''}</div>`).join('');
 }
 $('toCheck').onclick = check;
 home();
