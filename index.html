@@ -55,11 +55,10 @@ button:focus-visible{outline:3px solid var(--star);outline-offset:2px}
 </style>
 <section id="home" class="wrap">
   <div class="top"><h1>نقّطها</h1><div class="stars">★ <b class="starN">0</b></div></div>
-  <p class="note">نسخة تجريبية: كل الكلمات تجريبية للتجربة فقط.</p>
   <div class="modes" id="modes"></div>
   <h2 class="sub">العب مع أصحابك</h2>
   <div class="pair"><button id="toOnline">أونلاين<br><small>كل واحد بجواله</small></button><button id="toGroup">جوال واحد<br><small>الجوال بالنص</small></button></div>
-  <button class="ghostbtn" id="toCheck">فحص رسم الحروف</button>
+  <button class="ghostbtn" id="toCheck" hidden>فحص رسم الحروف</button>
 </section>
 
 <section id="levels" class="wrap" hidden>
@@ -170,6 +169,14 @@ button:focus-visible{outline:3px solid var(--star);outline-offset:2px}
 #got>div{animation:pop .3s ease-out}
 .kickb{background:transparent!important;border:1px solid var(--line)!important;color:var(--dot)!important;min-height:36px!important;padding:0 10px;font-size:13px;margin:0!important;width:auto!important;font-weight:700}
 button.pl{min-height:0;font:inherit;font-weight:700;color:inherit}
+.podium{list-style:none;margin:12px 0 4px;padding:0;display:grid;gap:8px;text-align:start;max-height:46vh;overflow:auto}
+.podium li{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.podium .rk{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--line);color:var(--ink)}
+.podium li:nth-child(1){border-color:#f5c542}.podium li:nth-child(1) .rk{background:#f5c542;color:#2b1630}
+.podium li:nth-child(2) .rk{background:#c9cfd8;color:#2b1630}
+.podium li:nth-child(3) .rk{background:#d08a4e;color:#2b1630}
+.podium .nm{flex:1;font-weight:700}.podium .nm small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.podium .st{font-weight:800;color:var(--star);white-space:nowrap}
 .rdl{margin:14px 0 4px;text-align:start}.rdl li{padding:8px 14px;justify-content:space-between}.rdl li b{color:var(--ok)}.rdl li i{color:var(--muted);font-style:normal}
 .cd>div{background:transparent}.cdN{font:800 140px/1 Tajawal,sans-serif;color:var(--star);animation:pop .4s ease-out}
 #rdBtn:disabled{background:var(--line);opacity:1}
@@ -193,7 +200,7 @@ button.pl{min-height:0;font:inherit;font-weight:700;color:inherit}
   <button class="ghostbtn" id="replay">أعد المرحلة من جديد</button>
   <div class="msg" id="msg"></div>
   <div class="found"><h2 id="foundT"></h2><div class="chips" id="chips"></div></div>
-  <div class="win" id="win" hidden><div><h3>خلّصتها!</h3><p id="winP"></p><button id="next">المرحلة اللي بعدها</button><button id="winHome" class="sec">الرئيسية</button></div></div>
+  <div class="win" id="win" hidden><div><h3>خلّصتها!</h3><p id="winP"></p><ol class="podium" id="winList" hidden></ol><button id="next">المرحلة اللي بعدها</button><button id="winHome" class="sec">الرئيسية</button></div></div>
   <div class="win" id="pick" hidden><div><h3 id="pickW"></h3><p>مين لقاها أول؟</p><div class="pickb" id="pickBtns"></div><button id="pickNo" class="sec">ما أحد، رجّعها</button></div></div>
   <div class="win" id="got" hidden><div><p class="gotS">صح! أول واحد جابها</p><h3 id="gotN"></h3><div class="gotW" id="gotW"></div><p class="gotS">نكمل بعد لحظات…</p></div></div>
   <div class="win cd" id="cd" hidden><div><p class="gotS" id="cdT"></p><div class="cdN" id="cdN"></div></div></div>
@@ -237,7 +244,7 @@ button.pl{min-height:0;font:inherit;font-weight:700;color:inherit}
 /* =====================================================================
    نقّطها — ملف المراحل والكلمات
    ---------------------------------------------------------------------
-   ⚠️ كل الكلمات هنا تجريبية فقط، للتجربة وليست قاموس نهائي.
+   كلمات اللعبة الرسمية. لو عدّلت أي كلمة، تأكد منها في شاشة "فحص رسم الحروف".
 
    كل مرحلة فيها هيكل واحد و٣ كلمات.
 
@@ -480,7 +487,7 @@ function renderList() {
 function win() {
   const m = cur.m;
   if (nextIdx(m) < 0) return showEnd(m);
-  $('win').querySelector('h3').textContent = 'خلّصتها!'; $('next').textContent = 'المرحلة اللي بعدها';
+  $('win').querySelector('h3').textContent = 'خلّصتها!'; $('next').textContent = 'المرحلة اللي بعدها'; $('winList').hidden = true;
   $('winP').textContent = `خلّصت المرحلة ${AR(cur.i + 1)} من ${MODES[m].name}. نجومك: ${AR(P.stars)}`;
   $('next').hidden = cur.i + 1 >= LIST(m).length; $('win').hidden = false; }
 // شاشة نهاية القسم
@@ -584,7 +591,11 @@ function showOver(st) {
   const r = ranking(st), w = r[0], me = NET && st.players.find(p => p.id === NET.me);
   const tie = r[1] && r[1].s === w.s;
   $('win').querySelector('h3').textContent = !w.s ? 'ما أحد جمع نجوم' : me ? (me.n === w.n ? 'فزت!' : `فاز ${w.n}`) : `فاز ${w.n}!`;
-  $('winP').textContent = `خلصت ${AR(st.stages)} مراحل. ${tie && w.s ? 'تعادل بالنجوم، وفاز اللي وصل لها أول. ' : ''}` + r.map(q => `${q.n}: ${AR(q.s)} ★`).join(' · ');
+  $('winP').textContent = `خلصت ${AR(st.stages)} مراحل${tie && w.s ? '. تعادل بالنجوم، والأول اللي وصل لها قبل' : ''}`;
+  // الترتيب الكامل: الأول والثاني والثالث وكذا حسب النجوم
+  const RK = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن'];
+  $('winList').innerHTML = r.map((q, i) => `<li><span class="rk">${AR(i + 1)}</span><span class="nm">${esc(q.n)}${me && q.id === me.id ? ' (أنت)' : ''}<small>${RK[i] || 'المركز ' + AR(i + 1)}</small></span><span class="st">${AR(q.s)} ★</span></li>`).join('');
+  $('winList').hidden = false;
   $('next').hidden = !!(NET && !NET.host); $('next').textContent = 'جولة جديدة'; $('win').hidden = false;
 }
 function openPick(t) {
@@ -758,7 +769,9 @@ async function check() {
     ${L.bad.length ? `<p class="bad">تلميحات انشالت: ${esc(L.bad.join(' | '))}</p>` : ''}</div>`).join('');
 }
 $('toCheck').onclick = check;
-home();
+// شاشة الفحص مخفية عن اللاعبين، وتفتح من الرابط: .../naqqitha/#check
+if (location.hash === '#check') check(); else home();
+addEventListener('hashchange', () => { if (location.hash === '#check') check(); });
 }
 </script>
 </body>
