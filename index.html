@@ -168,6 +168,8 @@ button:focus-visible{outline:3px solid var(--star);outline-offset:2px}
 .gotW{font:700 64px/1.5 Amiri,serif;color:var(--ok)}
 .gotS{margin:0;color:var(--muted);font-size:14px}
 #got>div{animation:pop .3s ease-out}
+.kickb{background:transparent!important;border:1px solid var(--line)!important;color:var(--dot)!important;min-height:36px!important;padding:0 10px;font-size:13px;margin:0!important;width:auto!important;font-weight:700}
+button.pl{min-height:0;font:inherit;font-weight:700;color:inherit}
 .rdl{margin:14px 0 4px;text-align:start}.rdl li{padding:8px 14px;justify-content:space-between}.rdl li b{color:var(--ok)}.rdl li i{color:var(--muted);font-style:normal}
 .cd>div{background:transparent}.cdN{font:800 140px/1 Tajawal,sans-serif;color:var(--star);animation:pop .4s ease-out}
 #rdBtn:disabled{background:var(--line);opacity:1}
@@ -201,6 +203,7 @@ button:focus-visible{outline:3px solid var(--star);outline-offset:2px}
     <button id="endReset" class="sec">ابدأ من جديد</button><button id="endHome" class="sec">الرئيسية</button></div></div>
 </section>
 <div class="ghost" id="ghost" hidden></div>
+<div class="win" id="kick" hidden style="z-index:20"><div><h3 id="kickT"></h3><p class="gotS">يقدر يرجع يدخل بالرمز لو تبي</p><button id="kickYes">إيه، طلّعه</button><button id="kickNo" class="sec">لا</button></div></div>
 
 <style>
 #check h2{font-size:19px;margin:20px 0 8px}
@@ -571,7 +574,9 @@ function nextSkel() {
 function renderScore() {
   const top = Math.max(...G.players.map(p => p.s));
   const n = cur ? cur.L.words.length : 3;
-  $('score').innerHTML = G.players.map(p => `<span class="pl ${p.s && p.s === top ? 'lead' : ''}">${esc(p.n)}${NET && p.id === NET.me ? ' (أنت)' : ''} <b>${AR(p.s)} ★</b> <small style="color:var(--muted)">${AR(((G.pf || {})[p.id] || []).length)}/${AR(n)}</small></span>`).join('');
+  // صاحب الغرفة يضغط على اسم أي لاعب عشان يطلّعه
+  $('score').innerHTML = G.players.map(p => { const k = NET?.host && p.id !== 'host', tag = k ? 'button' : 'span';
+    return `<${tag} ${k ? `type="button" data-kick="${esc(p.id)}"` : ''} class="pl ${p.s && p.s === top ? 'lead' : ''}">${esc(p.n)}${NET && p.id === NET.me ? ' (أنت)' : ''} <b>${AR(p.s)} ★</b> <small style="color:var(--muted)">${AR(((G.pf || {})[p.id] || []).length)}/${AR(n)}</small></${tag}>`; }).join('');
 }
 // الترتيب: الأكثر نقاط، ولو تعادلوا يفوز اللي وصل لنقاطه أول
 const ranking = st => [...st.players].sort((a, b) => b.s - a.s || a.t - b.t);
@@ -617,7 +622,7 @@ function showReady(st) {
   const line = (p, i) => `<li><span>${w.next === 'new' ? '' : AR(i + 1) + '. '}${esc(p.n)}${p.id === me ? ' (أنت)' : ''}${w.next === 'new' ? '' : `<br><small style="color:var(--muted)">${AR(cnt(p))} من ${AR(n)} · +${AR(cnt(p) * PTS)} ★</small>`}</span>`;
   if (!NET) { $('rdList').innerHTML = rows.map((p, i) => line(p, i) + '</li>').join(''); $('rdBtn').disabled = false; $('rdBtn').textContent = 'يلا نكمل'; }
   else { const mine = w.ready.includes(me);
-    $('rdList').innerHTML = rows.map((p, i) => line(p, i) + (w.ready.includes(p.id) ? '<b>مستعد ✓</b>' : '<i>ننتظره…</i>') + '</li>').join('');
+    $('rdList').innerHTML = rows.map((p, i) => line(p, i) + (w.ready.includes(p.id) ? '<b>مستعد ✓</b>' : '<i>ننتظره…</i>') + (NET.host && p.id !== 'host' ? ` <button type="button" class="kickb" data-kick="${esc(p.id)}">طلّعه</button>` : '') + '</li>').join('');
     $('rdBtn').disabled = mine; $('rdBtn').textContent = mine ? `ننتظر الباقين (${AR(w.ready.length)} من ${AR(st.players.length)})` : 'مستعد ✓'; }
   $('got').hidden = true; $('win').hidden = true; $('ready').hidden = false; }
 $('rdBtn').onclick = () => { if (!G?.wait) return;
@@ -661,20 +666,47 @@ $('mkRoom').onclick = () => { const n = myName(); if (!n || typeof Peer === 'und
   peer.on('error', peerErr);
   peer.on('connection', c => { NET.conns.push(c);
     c.on('data', d => { if (!d || typeof d !== 'object') return;
-      if (d.t === 'join' && !G.players.some(p => p.id === c.peer)) { G.players.push({id: c.peer, n: String(d.n).slice(0, 14), s: 0, t: 0}); hostBroadcast(); }
+      if (d.t === 'join' && !G.players.some(p => p.id === c.peer)) { let n = String(d.n).trim().slice(0, 14) || 'لاعب';
+        const old = G.players.find(p => p.id !== 'host' && p.n === n);
+        if (old) {   // نفس الاسم = نفس الشخص رجع يدخل: نحدّث دخوله ونخلي نجومه، بدل ما يطلع اسمه مرتين
+          const oc = NET.conns.find(x => x.peer === old.id); NET.conns = NET.conns.filter(x => x !== oc); try { oc?.close(); } catch (e) {}
+          for (const k of ['pf', 'pt']) if (G[k]?.[old.id] !== undefined) { G[k][c.peer] = G[k][old.id]; delete G[k][old.id]; }
+          if (G.wait) G.wait.ready = G.wait.ready.filter(x => x !== old.id);
+          old.id = c.peer;
+        } else {
+          if (G.players.some(p => p.n === n)) n = n.slice(0, 12) + ' ٢';   // لو نفس اسم صاحب الغرفة
+          G.players.push({id: c.peer, n, s: 0, t: 0}); }
+        hostBroadcast(); }
       if (d.t === 'claim') hostClaim(c.peer, String(d.w));
       if (d.t === 'ready') hostReady(c.peer); });
-    c.on('close', () => { NET.conns = NET.conns.filter(x => x !== c); G.players = G.players.filter(p => p.id !== c.peer); if (G.wait) checkReady(); else hostBroadcast(); }); });
+    c.on('close', () => { if (!NET?.conns.includes(c)) return; NET.conns = NET.conns.filter(x => x !== c); dropPlayer(c.peer); }); });
 };
 $('joinF').onsubmit = e => { e.preventDefault(); const n = myName(), code = $('onCode').value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
   if (!n || typeof Peer === 'undefined') return; if (!/^\d{4}$/.test(code)) { $('onMsg').textContent = 'الرمز ٤ أرقام'; return; }
+  if ($('joinF').dataset.busy) return; $('joinF').dataset.busy = '1'; setTimeout(() => delete $('joinF').dataset.busy, 4000);
+  try { NET?.peer.destroy(); } catch (e) {} NET = null;   // ما ندخل مرتين لو انضغط الزر مرتين
   $('onMsg').textContent = 'جاري الدخول…'; const peer = new Peer();
   peer.on('error', peerErr);
   peer.on('open', id => { const c = peer.connect(PREFIX + code, {reliable: true}); NET = {host: false, peer, conn: c, me: id, code};
     c.on('open', () => c.send({t: 'join', n}));
-    c.on('data', st => applyState(st));
-    c.on('close', () => { $('onMsg').textContent = 'انقطع الاتصال بصاحب الغرفة'; if (!$('play').hidden) msg('انقطع الاتصال بصاحب الغرفة'); }); });
+    c.on('data', st => { if (st && st.t === 'kick') return kicked(); applyState(st); });
+    c.on('close', () => { if (!NET || NET.conn !== c) return; $('onMsg').textContent = 'انقطع الاتصال بصاحب الغرفة'; if (!$('play').hidden) msg('انقطع الاتصال بصاحب الغرفة'); }); });
 };
+// صاحب الغرفة يطلّع لاعب
+let kickId = null;
+function askKick(pid) { const p = G?.players.find(q => q.id === pid); if (!NET?.host || !p || pid === 'host') return;
+  kickId = pid; $('kickT').textContent = `تطلّع ${p.n} من الغرفة؟`; $('kick').hidden = false; }
+$('kickNo').onclick = () => { $('kick').hidden = true; kickId = null; };
+$('kickYes').onclick = () => { $('kick').hidden = true; const pid = kickId; kickId = null; if (!NET?.host || !pid) return;
+  const c = NET.conns.find(x => x.peer === pid); NET.conns = NET.conns.filter(x => x !== c);
+  try { c?.send({t: 'kick'}); } catch (e) {} setTimeout(() => { try { c?.close(); } catch (e) {} }, 400);
+  dropPlayer(pid); };
+function dropPlayer(pid) { G.players = G.players.filter(p => p.id !== pid);
+  if (G.pf) delete G.pf[pid]; if (G.pt) delete G.pt[pid]; if (G.wait) G.wait.ready = G.wait.ready.filter(x => x !== pid);
+  if (G.wait) checkReady(); else hostBroadcast(); }
+function kicked() { try { NET?.peer.destroy(); } catch (e) {} NET = null; G = null; $('ready').hidden = true; $('cd').hidden = true; $('win').hidden = true;
+  onlineScreen(); $('onMsg').textContent = 'صاحب الغرفة طلّعك من الغرفة'; }
+document.addEventListener('click', e => { const b = e.target.closest('[data-kick]'); if (b) askKick(b.dataset.kick); });
 function hostBroadcast() { for (const c of NET.conns) if (c.open) c.send(G); applyState(G); }
 function claim(w) { if (NET.host) hostClaim('host', w); else NET.conn.send({t: 'claim', w}); }
 function hostClaim(pid, w) {
@@ -689,7 +721,7 @@ function newRoundOnline() { if (!NET.host) return; G.players.forEach(p => { p.s 
   G.order = freshOrder(G.m, G.stages); G.pos = 0; G.round = 1; shownRound = -1; hostBroadcast(); }
 function lobby() {
   $('onEntry').hidden = true; $('onLobby').hidden = false; $('onMsg').textContent = ''; $('roomCode').textContent = NET.code;
-  $('lobbyList').innerHTML = G.players.map(p => `<li><span>${esc(p.n)}${p.id === NET.me ? ' (أنت)' : ''}</span></li>`).join('');
+  $('lobbyList').innerHTML = G.players.map(p => `<li><span>${esc(p.n)}${p.id === NET.me ? ' (أنت)' : ''}</span>${NET.host && p.id !== 'host' ? `<button type="button" class="kickb" data-kick="${esc(p.id)}">طلّعه</button>` : ''}</li>`).join('');
   $('goOnline').hidden = !NET.host; $('goOnline').disabled = G.players.length < 2;
   $('lobbyMsg').textContent = (NET.host ? (G.players.length < 2 ? 'ننتظر لاعب ثاني على الأقل · ' : '') : 'ننتظر صاحب الغرفة يبدأ… · ') + `${MODES[G.m].name} · ${AR(G.stages)} مراحل`;
   show('online');
